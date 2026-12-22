@@ -1,5 +1,7 @@
 # RushHush Docs
 
+**简体中文** · [English](./README.en.md)
+
 **RushHush** 是一款全平台、可自托管、支持 **Server 转发（内嵌 Pion WebRTC 音频 SFU）** 与 **EasyTier 直连 P2P** 双模传输的语音聊天软件。
 
 本仓库是所有客户端与服务端的**架构与协议规范唯一事实源（Single Source of Truth）**。
