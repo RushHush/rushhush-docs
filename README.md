@@ -4,6 +4,13 @@
 
 本仓库是所有客户端与服务端的**架构与协议规范唯一事实源（Single Source of Truth）**。
 
+## 为什么叫 RushHush？
+
+> **Rush for latency, Hush for noise & privacy.**（极速低延迟，静谧护隐私）
+
+- **Rush（极速响应）**：代表低延迟实时语音与游戏开黑节奏——依托原生 Opus 编码与 EasyTier 用户态 P2P 直连（及按需开启的 TUN 局域网联机），尽量缩短端到端通信延迟。
+- **Hush（静谧与私密）**：代表纯净人声与零云依赖的自托管隐私——通过端侧 AI 降噪（DeepFilterNet3 / RNNoise）过滤环境杂音只留清晰人声，同时提供 `privacyRelayOnly` 与私密房间隔离机制隐藏真实公网 IP。
+
 ## 仓库地图
 
 | 仓库 | 技术栈 | 职责 |
