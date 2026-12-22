@@ -1,0 +1,802 @@
+openapi: 3.1.0
+info:
+  title: RushHush Control Plane API
+  version: 0.1.0
+  description: |
+    RushHush 自托管语音聊天控制面 REST API 规范。
+    统一使用 JSON camelCase；错误响应遵循 specs/error-codes.md。
+servers:
+  - url: /api/v1
+    description: Relative to self-hosted instance origin
+
+tags:
+  - name: system
+  - name: auth
+  - name: channels
+  - name: messages
+  - name: moderation
+  - name: admin
+
+paths:
+  /healthz:
+    get:
+      tags: [system]
+      summary: 存活检查
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: ok }
+
+  /readyz:
+    get:
+      tags: [system]
+      summary: 就绪检查（含 DB、LiveKit、EasyTier 子进程状态）
+      responses:
+        "200":
+          description: Ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadinessResponse"
+        "503":
+          description: Degraded or starting
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadinessResponse"
+
+  /server/info:
+    get:
+      tags: [system]
+      summary: 获取实例公开信息（登录前调用）
+      responses:
+        "200":
+          description: Server metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerInfo"
+
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: 注册账号（受 registrationMode 策略控制）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password, displayName]
+              properties:
+                username: { type: string, minLength: 2, maxLength: 32 }
+                password: { type: string, minLength: 8, maxLength: 128 }
+                displayName: { type: string, minLength: 1, maxLength: 48 }
+                inviteCode: { type: string }
+                deviceName: { type: string }
+                platform: { $ref: "#/components/schemas/Platform" }
+      responses:
+        "201":
+          description: Registered and logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: 用户名密码登录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+                deviceName: { type: string }
+                platform: { $ref: "#/components/schemas/Platform" }
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+
+  /auth/guest:
+    post:
+      tags: [auth]
+      summary: 访客临时会话（受 allowGuest 开关控制）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [displayName]
+              properties:
+                displayName: { type: string, minLength: 1, maxLength: 48 }
+                inviteCode: { type: string }
+                platform: { $ref: "#/components/schemas/Platform" }
+      responses:
+        "200":
+          description: Guest session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+
+  /auth/refresh:
+    post:
+      tags: [auth]
+      summary: 使用 Refresh Token 轮换 Access Token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        "200":
+          description: Refreshed tokens
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenPair"
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      security: [{ bearerAuth: [] }]
+      summary: 登出并吊销当前会话
+      responses:
+        "204":
+          description: Logged out
+
+  /me:
+    get:
+      tags: [auth]
+      security: [{ bearerAuth: [] }]
+      summary: 获取当前用户信息
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /channels:
+    get:
+      tags: [channels]
+      security: [{ bearerAuth: [] }]
+      summary: 获取全部频道与当前在线成员摘要
+      responses:
+        "200":
+          description: Channel list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [channels]
+                properties:
+                  channels:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Channel"
+    post:
+      tags: [channels]
+      security: [{ bearerAuth: [] }]
+      summary: 创建频道（管理员或获授权成员）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChannelRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Channel"
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+
+  /channels/{channelId}:
+    parameters:
+      - name: channelId
+        in: path
+        required: true
+        schema: { type: string }
+    patch:
+      tags: [channels]
+      security: [{ bearerAuth: [] }]
+      summary: 更新频道配置（名称、上限、传输模式、音频模式等）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateChannelRequest"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Channel"
+    delete:
+      tags: [channels]
+      security: [{ bearerAuth: [] }]
+      summary: 删除频道
+      responses:
+        "204":
+          description: Deleted
+
+  /channels/{channelId}/join:
+    parameters:
+      - name: channelId
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      tags: [channels]
+      security: [{ bearerAuth: [] }]
+      summary: 加入语音频道并获取 SFU 凭证与 EasyTier MeshTicket
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password: { type: string }
+                privacyRelayOnly: { type: boolean, default: false }
+                capabilities:
+                  type: object
+                  properties:
+                    supportsEasyTierP2p: { type: boolean, default: false }
+                    platform: { $ref: "#/components/schemas/Platform" }
+      responses:
+        "200":
+          description: Joined voice channel
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JoinChannelResponse"
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+
+  /channels/{channelId}/leave:
+    parameters:
+      - name: channelId
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      tags: [channels]
+      security: [{ bearerAuth: [] }]
+      summary: 离开语音频道
+      responses:
+        "204":
+          description: Left
+
+  /channels/{channelId}/messages:
+    parameters:
+      - name: channelId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [messages]
+      security: [{ bearerAuth: [] }]
+      summary: 分页获取频道伴随消息
+      parameters:
+        - name: before
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [messages]
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Message"
+    post:
+      tags: [messages]
+      security: [{ bearerAuth: [] }]
+      summary: 发送伴随文字消息
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: { type: string, minLength: 1, maxLength: 4000 }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /moderation/kick:
+    post:
+      tags: [moderation]
+      security: [{ bearerAuth: [] }]
+      summary: 将成员踢出语音频道（自动轮换 EasyTier 频道密钥）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [channelId, userId]
+              properties:
+                channelId: { type: string }
+                userId: { type: string }
+                reason: { type: string }
+      responses:
+        "204":
+          description: Kicked
+
+  /moderation/mute:
+    post:
+      tags: [moderation]
+      security: [{ bearerAuth: [] }]
+      summary: 服务端静音/解除静音指定成员
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [channelId, userId, serverMuted]
+              properties:
+                channelId: { type: string }
+                userId: { type: string }
+                serverMuted: { type: boolean }
+      responses:
+        "204":
+          description: Updated
+
+  /moderation/move:
+    post:
+      tags: [moderation]
+      security: [{ bearerAuth: [] }]
+      summary: 将成员移动到另一语音频道
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId, targetChannelId]
+              properties:
+                userId: { type: string }
+                targetChannelId: { type: string }
+      responses:
+        "204":
+          description: Moved
+
+  /admin/settings:
+    get:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 获取管理员实例配置
+      responses:
+        "200":
+          description: Admin settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerSettings"
+    patch:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 更新实例配置
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServerSettings"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerSettings"
+
+  /admin/invites:
+    get:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 邀请码列表
+      responses:
+        "200":
+          description: Invites
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [invites]
+                properties:
+                  invites:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Invite"
+    post:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 生成邀请码
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                maxUses: { type: integer, minimum: 0, default: 1 }
+                expiresInHours: { type: integer, minimum: 0, default: 168 }
+      responses:
+        "201":
+          description: Created invite
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invite"
+
+  /admin/audit-logs:
+    get:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 查询审计日志
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        "200":
+          description: Audit logs
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [logs]
+                properties:
+                  logs:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AuditLog"
+
+  /admin/game-lan:
+    get:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 获取游戏局域网联机（EasyTier）全局配置
+      responses:
+        "200":
+          description: Game LAN settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameLanSettings"
+    patch:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 更新游戏局域网联机配置并下发至在线原生端
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GameLanSettings"
+      responses:
+        "200":
+          description: Updated Game LAN settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameLanSettings"
+
+  /channels/{channelId}/game-lan/join:
+    parameters:
+      - name: channelId
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      tags: [channels]
+      security: [{ bearerAuth: [] }]
+      summary: 获取指定频道的游戏联机 EasyTier 票据（仅 Desktop / Mobile）
+      responses:
+        "200":
+          description: Game LAN mesh ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeshTicket"
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    ErrorResponse:
+      description: Standard error response
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+
+  schemas:
+    Platform:
+      type: string
+      enum: [web, desktop, ios, android]
+
+    Role:
+      type: string
+      enum: [owner, admin, moderator, member, guest]
+
+    TransportMode:
+      type: string
+      enum: [auto, server, p2p]
+
+    ActiveTransport:
+      type: string
+      enum: [sfu, p2p_direct, p2p_relayed]
+
+    AudioProfile:
+      type: string
+      enum: [voice, music]
+
+    ApiError:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        details: { type: object, additionalProperties: true }
+
+    ReadinessResponse:
+      type: object
+      required: [status, components]
+      properties:
+        status: { type: string, enum: [ready, degraded] }
+        components:
+          type: object
+          required: [database, livekit, easytier]
+          properties:
+            database: { type: string, enum: [up, down] }
+            livekit: { type: string, enum: [up, down, disabled] }
+            easytier: { type: string, enum: [up, down, disabled] }
+
+    ServerInfo:
+      type: object
+      required:
+        [name, version, registrationMode, allowGuest, defaultTransportMode, p2pEnabled, sfuEnabled, gameLanEnabled]
+      properties:
+        name: { type: string }
+        version: { type: string }
+        logoUrl: { type: string }
+        registrationMode: { type: string, enum: [open, invite, closed] }
+        allowGuest: { type: boolean }
+        defaultTransportMode: { $ref: "#/components/schemas/TransportMode" }
+        p2pEnabled: { type: boolean }
+        sfuEnabled: { type: boolean }
+        gameLanEnabled: { type: boolean }
+
+    User:
+      type: object
+      required: [id, username, displayName, role, isGuest, createdAt]
+      properties:
+        id: { type: string }
+        username: { type: string }
+        displayName: { type: string }
+        avatarUrl: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        isGuest: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+    TokenPair:
+      type: object
+      required: [accessToken, refreshToken, expiresInSec]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresInSec: { type: integer }
+
+    AuthResponse:
+      type: object
+      required: [user, tokens]
+      properties:
+        user: { $ref: "#/components/schemas/User" }
+        tokens: { $ref: "#/components/schemas/TokenPair" }
+
+    Channel:
+      type: object
+      required: [id, name, kind, position, transportMode, p2pMaxPeers, audioProfile, isTemporary, hasPassword]
+      properties:
+        id: { type: string }
+        parentId: { type: string, nullable: true }
+        name: { type: string }
+        kind: { type: string, enum: [category, voice, text] }
+        userLimit: { type: integer, minimum: 0 }
+        position: { type: integer }
+        transportMode: { $ref: "#/components/schemas/TransportMode" }
+        p2pMaxPeers: { type: integer, minimum: 2, maximum: 16 }
+        audioProfile: { $ref: "#/components/schemas/AudioProfile" }
+        isTemporary: { type: boolean }
+        hasPassword: { type: boolean }
+
+    CreateChannelRequest:
+      type: object
+      required: [name, kind]
+      properties:
+        parentId: { type: string, nullable: true }
+        name: { type: string, minLength: 1, maxLength: 64 }
+        kind: { type: string, enum: [category, voice, text] }
+        userLimit: { type: integer, minimum: 0, default: 0 }
+        password: { type: string }
+        transportMode: { $ref: "#/components/schemas/TransportMode", default: auto }
+        p2pMaxPeers: { type: integer, minimum: 2, maximum: 16, default: 6 }
+        audioProfile: { $ref: "#/components/schemas/AudioProfile", default: voice }
+
+    UpdateChannelRequest:
+      type: object
+      properties:
+        parentId: { type: string, nullable: true }
+        name: { type: string, minLength: 1, maxLength: 64 }
+        userLimit: { type: integer, minimum: 0 }
+        password: { type: string, nullable: true }
+        position: { type: integer }
+        transportMode: { $ref: "#/components/schemas/TransportMode" }
+        p2pMaxPeers: { type: integer, minimum: 2, maximum: 16 }
+        audioProfile: { $ref: "#/components/schemas/AudioProfile" }
+
+    RtcCredentials:
+      type: object
+      required: [url, token, roomName, expiresAt]
+      properties:
+        url: { type: string }
+        token: { type: string }
+        roomName: { type: string }
+        expiresAt: { type: string, format: date-time }
+
+    MeshTicket:
+      type: object
+      required: [version, networkName, networkSecret, keyRevision, bootstrapPeers, virtualIpv4, audioPort, privateMode, expiresAt]
+      properties:
+        version: { type: integer, const: 1 }
+        networkName: { type: string }
+        networkSecret: { type: string }
+        keyRevision: { type: integer }
+        bootstrapPeers:
+          type: array
+          items: { type: string }
+        virtualIpv4: { type: string }
+        audioPort: { type: integer }
+        relayOnly: { type: boolean, default: false }
+        privateMode: { type: boolean, default: true }
+        kcpProxy: { type: boolean, default: false }
+        latencyFirst: { type: boolean, default: true }
+        mtu: { type: integer, default: 1380 }
+        subnetProxies:
+          type: array
+          items: { type: string }
+        expiresAt: { type: string, format: date-time }
+
+    GameLanSettings:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        allowGuests: { type: boolean }
+        isolateByChannel: { type: boolean }
+        whitelistMode: { type: string, enum: [prefix, exact] }
+        cidr: { type: string }
+        mtu: { type: integer, minimum: 1200, maximum: 1500 }
+        dhcp: { type: boolean }
+        kcpProxy: { type: boolean }
+        latencyFirst: { type: boolean }
+        enableRelay: { type: boolean }
+        subnetProxies:
+          type: array
+          items: { type: string }
+
+    JoinChannelResponse:
+      type: object
+      required: [channelId, initialTransport, rtc]
+      properties:
+        channelId: { type: string }
+        initialTransport: { $ref: "#/components/schemas/ActiveTransport" }
+        reason: { type: string }
+        rtc: { $ref: "#/components/schemas/RtcCredentials" }
+        meshTicket:
+          $ref: "#/components/schemas/MeshTicket"
+
+    Message:
+      type: object
+      required: [id, channelId, authorId, authorDisplayName, content, createdAt]
+      properties:
+        id: { type: string }
+        channelId: { type: string }
+        authorId: { type: string }
+        authorDisplayName: { type: string }
+        content: { type: string }
+        createdAt: { type: string, format: date-time }
+        editedAt: { type: string, format: date-time, nullable: true }
+
+    ServerSettings:
+      type: object
+      properties:
+        name: { type: string }
+        registrationMode: { type: string, enum: [open, invite, closed] }
+        allowGuest: { type: boolean }
+        maxUsers: { type: integer }
+        defaultTransportMode: { $ref: "#/components/schemas/TransportMode" }
+        defaultP2pMaxPeers: { type: integer, minimum: 2, maximum: 16 }
+        extraBootstrapPeers:
+          type: array
+          items: { type: string }
+
+    Invite:
+      type: object
+      required: [code, createdBy, maxUses, usedCount, createdAt]
+      properties:
+        code: { type: string }
+        createdBy: { type: string }
+        maxUses: { type: integer }
+        usedCount: { type: integer }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    AuditLog:
+      type: object
+      required: [id, actorId, action, targetType, targetId, createdAt]
+      properties:
+        id: { type: string }
+        actorId: { type: string }
+        action: { type: string }
+        targetType: { type: string }
+        targetId: { type: string }
+        meta: { type: object, additionalProperties: true }
+        createdAt: { type: string, format: date-time }

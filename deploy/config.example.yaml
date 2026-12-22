@@ -1,0 +1,91 @@
+# RushHush 服务端配置模板（无 Docker 发行包）
+# 首次运行 `./rushhush-server` 时若未提供 config.yaml，会自动生成默认配置与随机密钥。
+
+server:
+  name: "My RushHush Server"
+  data_dir: "./data"
+  # 监听地址；若启用 tls.auto_https，通常配合 80/443；若前置已有 Nginx/Caddy，设为 127.0.0.1:8080
+  listen: "0.0.0.0:8080"
+  # 对外公网访问地址（域名或 IP，用于生成客户端与 WebRTC 回调地址）
+  public_url: "http://127.0.0.1:8080"
+  # 仅内网/手动指定公网 IP 时填写；留空则由 `doctor`/LiveKit 自动探测
+  public_ip: ""
+
+tls:
+  # 可选：domain (certmagic 自动申请 Let's Encrypt) | manual (自定义证书) | off (无 TLS / 前置反代)
+  mode: "off"
+  domain: ""
+  email: ""
+  cert_file: ""
+  key_file: ""
+
+database:
+  # 默认 sqlite（零依赖单文件，存于 data_dir/rushhush.db）；大社区可切 postgres
+  driver: "sqlite"
+  dsn: ""
+
+auth:
+  # open | invite | closed
+  registration_mode: "invite"
+  allow_guest: true
+  access_token_ttl: "15m"
+  refresh_token_ttl: "720h"
+  # 留空时首次启动自动生成并持久化到 data_dir/secrets.json
+  jwt_secret: ""
+
+voice:
+  # auto | server | p2p
+  default_transport_mode: "auto"
+  default_p2p_max_peers: 6
+
+# 内置 LiveKit SFU 子进程（零 Docker、免单独安装 coturn）
+livekit:
+  enabled: true
+  # 留空则自动在同目录查找 livekit-server / livekit-server.exe
+  binary_path: ""
+  api_listen: "127.0.0.1:7880"
+  rtc_tcp_port: 7881
+  rtc_udp_mux_port: 7882
+  turn_udp_port: 3478
+  turn_tls_port: 5349
+  # 留空则首次启动自动生成并持久化
+  api_key: ""
+  api_secret: ""
+
+# 内置 EasyTier 引导与中继子进程（无 TUN，免特权）
+easytier:
+  enabled: true
+  # 留空则自动在同目录查找 easytier-core / easytier-core.exe
+  binary_path: ""
+  # 12 位随机实例前缀，首次启动自动生成并持久化到 data_dir/secrets.json
+  # 用于拼装房间级隔离网络名 rh-<server_id>-<channel_id>
+  server_id: ""
+  listen_port: 11010
+  ws_port: 11011
+  rpc_listen: "127.0.0.1:15888"
+  # 无需修改 EasyTier 源码实现一房一网隔离：
+  # prefix = --relay-network-whitelist "rh-<server_id>-* rhg-<server_id>-*"
+  # exact  = 由服务端动态维护当前活跃频道的精确白名单列表
+  relay_network_whitelist_mode: "prefix"
+  relay_all_peer_rpc: true
+  private_mode: true
+  # 是否允许客户端经本节点做中继兜底（强烈建议开启，避免对称 NAT 下无法通信）
+  enable_relay: true
+  # 默认留空（纯私有自托管）；管理员可按需追加备用公网引导节点
+  extra_bootstrap_peers: []
+
+# 游戏局域网联机（仅 Server Admin / Desktop / Mobile，Web 端不启用）
+game_lan:
+  enabled: true
+  allow_guests: false
+  isolate_by_channel: true
+  cidr: "10.144.20.0/24"
+  mtu: 1380
+  dhcp: true
+  kcp_proxy: true
+  latency_first: true
+  subnet_proxies: []
+
+logging:
+  level: "info"   # debug | info | warn | error
+  format: "text"  # text | json
