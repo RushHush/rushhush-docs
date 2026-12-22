@@ -38,10 +38,13 @@
 | :--- | :--- | :--- |
 | `auth.hello` | `{ accessToken, platform, supportsEasyTierP2p, privacyRelayOnly }` | 首帧认证与能力上报 |
 | `sys.ping` | `{ clientTs }` | 心跳 |
-| `voice.update_state` | `{ channelId, muted, deafened, selfSpeaking? }` | 更新本地静音/闭麦状态 |
+| `voice.update_state` | `{ channelId, muted?, deafened?, selfSpeaking?, audioTier?, audioBitrateKbps? }` | 更新本地静音/闭麦状态或个人实时发送音质档位与码率（支持局部字段更新，未传入字段保持原值） |
 | `voice.transport_status` | `{ channelId, activeTransport, peerRtts?, relayUsed }` | 上报当前实际传输路径与 RTT（每 5–10s 或变化时） |
-| `voice.request_transport` | `{ channelId, preferredMode }` | 用户手动切换或上报隐私开关变更 |
-| `rtc.request_refresh` | `{ channelId }` | 临近过期时请求刷新 `rtcToken` / `meshTicket` |
+| `voice.request_transport` | `{ channelId, preferredMode?, privacyRelayOnly? }` | 用户手动切换（`auto`/`server`/`p2p`/`sfu`/`p2p_direct`/`p2p_relayed`）或上报隐私开关变更，服务端重新评估并按需下发 `transport.switch` |
+| `sfu.offer` | `{ channelId, sdp }` | 客户端发送 WebRTC SDP Offer（初始入房协商） |
+| `sfu.answer` | `{ channelId, sdp }` | 客户端回应服务端重协商 Offer |
+| `sfu.candidate` | `{ channelId, candidate }` | 客户端发送 Trickle ICE Candidate |
+| `sfu.leave` | `{ channelId }` | 客户端主动关闭 SFU PeerConnection |
 
 ## 5. 服务端 → 客户端事件
 
@@ -50,15 +53,25 @@
 | `sys.pong` | `{ clientTs, serverTs }` | 心跳响应 |
 | `sys.error` | `{ refId?, code, message }` | 统一错误响应（参见 `error-codes.md`） |
 | `session.snapshot` | `{ serverInfo, me, channels, onlineUsers, voiceStates }` | 认证成功后的全量状态快照 |
-| `presence.updated` | `{ userId, status, user? }` | 用户上线/离线/资料变化 |
-| `channel.created` / `updated` / `deleted` | `{ channel }` / `{ channelId }` | 频道变更 |
+| `presence.updated` | `{ userId, status, user? }` | 用户上线/离线/资料变化（管理员通过 `PATCH /admin/users/{userId}` 修改昵称、角色或封禁状态时同步广播；若改昵称且在语音频道中，同时触发 `voice.state_updated`） |
+| `channel.created` | `{ channel }` | 管理员创建频道后向全员广播，Desktop / Web 客户端实时插入频道列表 |
+| `channel.updated` | `{ channel }` | 管理员更新频道配置后向全员广播，客户端实时刷新名称/锁标/模式徽标；若正处于该语音频道，按 `audioProfile` 上限实时重新钳制发送码率并热切换降噪旁路（不断线） |
+| `channel.deleted` | `{ channelId }` | 管理员删除频道后向全员广播；若当前正处于该语音频道，客户端自动断开本地语音并重置通话态 |
 | `voice.member_joined` | `{ channelId, member }` | 有成员进入语音频道（含 `virtualIpv4` / `audioPort` 供 P2P 寻址，隐私模式下隐藏直连字段） |
 | `voice.member_left` | `{ channelId, userId, reason }` | 有成员离开/被踢 |
-| `voice.state_updated` | `{ channelId, userId, muted, deafened, serverMuted, activeTransport, rttMs? }` | 成员语聊状态与路径更新 |
-| `transport.switch` | `{ channelId, targetTransport, reason, rtc?, meshTicket? }` | 通知客户端无缝切换（如 `auto` 从 P2P 切回 SFU） |
+| `voice.state_updated` | `{ channelId, userId, displayName?, muted, deafened, serverMuted, activeTransport, rttMs?, audioTier?, audioBitrateKbps? }` | 成员语聊状态、路径与实时发送码率更新（支持同频道多码率共存展示） |
+| `sfu.offer` | `{ channelId, sdp }` | 服务端下发重协商 Offer（新成员加入或离开） |
+| `sfu.answer` | `{ channelId, sdp }` | 服务端回应客户端初始 Offer |
+| `sfu.candidate` | `{ channelId, candidate }` | 服务端下发 Trickle ICE Candidate |
+| `sfu.speakers` | `{ channelId, speakerIds }` | 当前活跃说话人列表（基于 RFC 6464 `ssrc-audio-level`，250ms 节流） |
+| `sfu.error` | `{ channelId, message }` | 内嵌 SFU 协商错误 |
+| `transport.switch` | `{ channelId, targetTransport, reason, rtc?, meshTicket? }` | 通知客户端无缝切换（如 `auto` 从 P2P 切回 SFU，或管理员通过 `PATCH /channels/{channelId}` 修改频道传输策略后触发） |
 | `mesh.ticket_rotated` | `{ channelId, meshTicket, reason }` | 踢人/封禁/过期后下发新密钥并触发重连 |
-| `message.created` | `{ message }` | 新伴随文字消息 |
+| `message.created` | `{ message }` | 新伴随文字消息（含 `pinned` 与 `attachments`） |
+| `message.updated` | `{ message }` | 消息更新（如置顶/取消置顶变更） |
 | `moderation.kicked` | `{ channelId, reason }` | 当前用户被踢出频道 |
-| `moderation.moved` | `{ fromChannelId, toChannelId }` | 当前用户被移动到目标频道 |
+| `moderation.moved` | `{ fromChannelId, toChannelId, channelId, userId, initialTransport, rtc, meshTicket? }` | 当前用户被移动到目标频道 |
 
-> **频率控制**：高频音频电平（Speaking Ring）在 SFU 模式下由 LiveKit `AudioLevel` 扩展驱动，在 P2P 模式下由客户端本地能量/VAD 自行渲染，**不通过控制面 WS 高频广播**。
+> **频率控制**：活跃说话人（Speaking Ring）在 SFU 模式下由服务端读取 RTP RFC 6464 `ssrc-audio-level` 扩展并按 `250ms` 变化节流下发 `sfu.speakers`，在 P2P 模式下由客户端本地能量/VAD 自行渲染，避免无意义的高频广播。
+>
+> **频道配置实时同步原则**：管理员在 Desktop / Web 客户端或 Server Admin 修改频道配置后，服务端统一通过 `channel.updated` / `channel.deleted` 广播同步。频道密码变更仅对后续新加入成员生效，不会踢出当前已在房内的成员；`audioProfile`（四档频道最高音质上限 `low`/`voice`/`high`/`music`）变更由在线客户端实时重新钳制生效发送码率并按需热切换本地降噪/DSP 旁路而不断线；同一频道内允许不同成员以不同码率共存；若当前所处语音频道被删除，客户端在收到 `voice.member_left`（`reason: "channel_deleted"`）或 `channel.deleted` 后自动清理本地音频会话并回到未通话状态。

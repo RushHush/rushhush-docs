@@ -6,11 +6,10 @@
 
 ```text
 rushhush-server/
-├── rushhush-server         # Go 主进程（API + WSS + 内嵌 Web 前端 + Supervisor + SQLite）
-├── livekit-server          # 内置 WebRTC SFU（含 STUN/TURN）
+├── rushhush-server         # Go 主进程（API + WSS + 内嵌 Pion 音频 SFU + Web 前端 + Supervisor + SQLite）
 ├── easytier-core           # 内置 EasyTier 私有引导/中继节点（无 TUN）
 ├── config.example.yaml     # 配置模板
-├── THIRD_PARTY_NOTICES.md  # LGPL-3.0 / Apache-2.0 开源声明与替换说明
+├── THIRD_PARTY_NOTICES.md  # LGPL-3.0 / MIT / Apache-2.0 开源声明与替换说明
 └── data/                   # 首次启动自动创建
 ```
 
@@ -23,7 +22,7 @@ cd rushhush-server
 cp config.example.yaml config.yaml
 # 按需编辑 public_url / tls.mode / tls.domain
 ./rushhush-server doctor    # 自检公网 IP、端口占用与证书
-./rushhush-server           # 启动主进程并自动拉起 livekit-server 与 easytier-core
+./rushhush-server           # 启动主进程（内置 Pion SFU）并自动拉起 easytier-core
 ```
 
 ```powershell
@@ -49,9 +48,7 @@ Copy-Item config.example.yaml config.yaml
 | :--- | :--- | :--- | :---: | :--- |
 | `80` / `443` | TCP | `rushhush-server`（`certmagic`） | 公网推荐 | 自动申请 Let's Encrypt HTTPS 与 WSS |
 | `8080` | TCP | `rushhush-server` | 无 TLS / 内网 | 挂前置反代时可改为 `127.0.0.1:8080` |
-| `7881` | TCP | `livekit-server` | 建议开放 | WebRTC TCP 回退 |
-| `7882` | UDP | `livekit-server` | **必需** | WebRTC UDP Mux 媒体端口（若走 SFU） |
-| `3478` / `5349` | UDP / TCP | `livekit-server`（内置 TURN） | 建议开放 | 严格防火墙/对称 NAT 兜底 |
+| `7882` | UDP | `rushhush-server`（内嵌 Pion SFU） | **必需** | WebRTC UDP Mux 媒体端口（若走 SFU） |
 | `11010` | TCP + UDP | `easytier-core` | **必需** | EasyTier 私有引导、打洞与中继（单进程 `--relay-network-whitelist` 按房间隔离） |
 | `11011` | TCP（WS） | `easytier-core` | 可选 | 受限网络经 `443` 反代穿透 |
 
@@ -72,4 +69,4 @@ Copy-Item config.example.yaml config.yaml
 ## 5. 备份与升级
 
 - **备份**：只需定期备份 `config.yaml` 与 `data/` 目录（含 SQLite 数据库、自动生成的密钥 `secrets.json`、证书与上传附件）。
-- **升级**：停止服务后替换 `rushhush-server`、`livekit-server`、`easytier-core` 二进制并重新启动；也可按 LGPL-3.0 要求单独替换兼容版本的 `easytier-core`。
+- **升级**：停止服务后替换 `rushhush-server` 与 `easytier-core` 二进制并重新启动；也可按 LGPL-3.0 要求单独替换兼容版本的 `easytier-core`（支持 `rushhush-server update --only easytier` 一键拉取更新）。

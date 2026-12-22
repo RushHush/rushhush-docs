@@ -1,15 +1,15 @@
-# RushHush 总体架构设计（v2.1 定稿）
+# RushHush 总体架构设计（v2.2 定稿）
 
 ## 1. 核心目标与已定选型
 
 | 决策项 | 定稿方案 |
 | :--- | :--- |
 | **核心定位** | 轻量化、低延迟、零云依赖、全平台一致体验的自托管语音聊天软件 |
-| **双模传输** | **LiveKit SFU（Server 转发）** + **原生 Opus-over-EasyTier 用户态 P2P** |
+| **双模传输** | **内嵌 Pion WebRTC 音频 SFU（Server 转发）** + **原生 Opus-over-EasyTier 用户态 P2P** |
 | **隐私策略** | 频道级 `auto` / `server` / `p2p` + 用户本地 `privacyRelayOnly`（强制隐藏公网 IP） |
 | **EasyTier 集成与合规** | Server / Desktop 使用独立 Sidecar 进程 `easytier-core`；Mobile 使用动态库（`.so` / `.framework`），隔离满足 LGPL-3.0 |
-| **移动端** | **Flutter**（LiveKit Flutter SDK + FFI + 后台保活/CallKit） |
-| **服务端部署** | **无 Docker 解压即用发行包**：Go Supervisor 统一托管 `rushhush-server` + `livekit-server` + `easytier-core`（内置 `certmagic` 自动 HTTPS、SQLite、内嵌 Web 静态包） |
+| **移动端** | **Flutter**（原生 WebRTC + FFI + 后台保活/CallKit） |
+| **服务端部署** | **无 Docker 解压即用发行包**：`rushhush-server` 单文件内置 API / WS 信令 / Pion WebRTC SFU / SQLite / `certmagic` / Web 静态包，Supervisor 仅托管 `easytier-core` 一个子进程 |
 
 ## 2. 系统架构图
 
@@ -25,15 +25,13 @@ flowchart TB
         WEB["rushhush-web (浏览器 / PWA)\n主力走 Server SFU"]
     end
 
-    subgraph Host["自托管服务器 (单发行包，Go Supervisor 托管)"]
-        SUP["rushhush-server (Go 主进程)\nREST API / WSS 信令 / MeshTicket\n内嵌 Web 静态包 + certmagic 自动 HTTPS\nSupervisor / 日志聚合 / 自检"]
-        LK["livekit-server (子进程)\nWebRTC SFU + 内置 STUN/TURN(TLS)"]
+    subgraph Host["自托管服务器 (单发行包，双进程)"]
+        SUP["rushhush-server (Go 主进程)\nREST API / WSS 信令 / MeshTicket\n内嵌 Pion WebRTC 音频 SFU (UDP Mux :7882)\n内嵌 Web 静态包 + certmagic 自动 HTTPS"]
         ET["easytier-core (子进程)\n无 TUN / 私有引导与中继兜底"]
         DATA["data/ 本地目录\nSQLite (WAL) / 上传文件 / TLS 证书 / 运行时配置"]
     end
 
     Clients -->|"HTTPS / WSS"| SUP
-    SUP -->|"本地 API + Webhook + 进程托管"| LK
     SUP -->|"本地 RPC + 配置生成 + 进程托管"| ET
     SUP --> DATA
 
@@ -41,16 +39,16 @@ flowchart TB
     DESK -.->|"打洞失败时私有中继"| ET
     MOB -.->|"打洞失败时私有中继"| ET
 
-    WEB <-->|"WebRTC DTLS-SRTP"| LK
-    DESK <-->|"SFU / 大房间 / 隐私或 Web 回退"| LK
-    MOB <-->|"SFU / 大房间 / 隐私或 Web 回退"| LK
+    WEB <-->|"WebRTC DTLS-SRTP (UDP :7882)"| SUP
+    DESK <-->|"SFU / 大房间 / 隐私或 Web 回退"| SUP
+    MOB <-->|"SFU / 大房间 / 隐私或 Web 回退"| SUP
 ```
 
 ## 3. 双模传输抽象（`TransportAdapter`）
 
 客户端业务逻辑（频道列表、权限、静音/闭麦/PTT、说话指示灯、独立音量滑块、伴随文字）与底层媒体传输完全解耦：
 
-- `SfuTransport`：对接服务端 `livekit-server`（Web / Desktop / Mobile 全端支持）。
+- `SfuTransport`：通过原生 `RTCPeerConnection` 与 `/ws` 信令直连服务端内嵌 Pion WebRTC 音频 SFU（Web / Desktop / Mobile 全端支持，Web 端零第三方 RTC SDK 依赖）。
 - `EasyTierP2PTransport`：通过内置 `easytier-core` 建立的用户态加密通道收发原生 Opus 帧（Desktop / Mobile 支持；默认免提权、不创建系统 TUN 网卡、不抢占系统代理）。
 
 ### `auto` 模式切换状态机
@@ -73,21 +71,28 @@ stateDiagram-v2
 ```
 
 ### 无缝切换原则（Make-Before-Break）
-1. 服务端判断需要从 P2P 切换到 SFU 时，通过 WebSocket 下发 `transport.switch`（附带最新 `rtcToken`）。
-2. 客户端先建立目标通道（SFU），确认音轨收发就绪后，再关闭旧通道（P2P），尽量避免听感断音。
+1. 服务端判断需要从 P2P 切换到 SFU 时，通过 WebSocket 下发 `transport.switch`（附带 `rtc.iceServers` 与模式信息）。
+2. 客户端先建立目标通道（Pion WebRTC SFU），确认音轨收发就绪后，再关闭旧通道（P2P），尽量避免听感断音。
 3. UI 始终展示当前实际连接状态徽标：`P2P 直连 (XXms)` / `EasyTier 中继 (XXms)` / `Server 转发 (XXms)`。
 
 ## 4. 音频参数基线
 
-| 参数 | 人声模式（`voice`，默认） | 高保真/音乐模式（`music`） |
-| :--- | :--- | :--- |
-| 编码器 | Opus (`voip`) | Opus (`audio`) |
-| 采样率 / 帧长 | 48kHz / 20ms | 48kHz / 20ms |
-| 声道 | 单声道（Mono） | 立体声（Stereo） |
-| 目标码率 | 32–48 kbps | 96–128 kbps |
-| DTX（静音抑制） | 开启 | 关闭 |
-| FEC / RED | 开启 | 可选开启 |
-| 降噪 | WebRTC APM NS（桌面可选 RNNoise） | 关闭 |
+| 参数 | 省流模式（`low`） | 标准人声（`voice`，默认；兼容别名 `standard`） | 高清语音（`high`） | 高保真/音乐（`music`） |
+| :--- | :--- | :--- | :--- | :--- |
+| 编码器 | Opus (`lowdelay` / `voip`) | Opus (`lowdelay` / `voip`) | Opus (`lowdelay` / `voip`) | Opus (`audio`) |
+| 采样率 / 帧长 | 48kHz / **40ms**（包头开销减半） | 48kHz / 20ms | 48kHz / 20ms | 48kHz / 20ms |
+| 声道 | 单声道（Mono） | 单声道（Mono） | 单声道（Mono） | 立体声（Stereo，Web）/ 单声道全频（Desktop 麦） |
+| 目标码率 | **32 kbps** | **64 kbps** | **96 kbps** | **128 kbps** |
+| DTX（静音抑制） | 开启 | 开启 | 开启 | 关闭 |
+| In-band FEC | 开启 | 开启 | 开启 | 关闭 |
+| 降噪 | Web：`WebRTC NS` / `RNNoise WASM`；Desktop：纯 Rust `RNNoise` + `DeepFilterNet3`；Mobile：系统硬件 NS（+ 80Hz 高通 & VAD 噪声门） | 同左 | 同左 | 自动旁路关闭 |
+
+**同频道多码率共存**：Opus 每个音频包首字节（TOC）自描述模式、带宽、帧长与声道，且 P2P（每发送者独立 `JitterBuffer + Decoder`）与 SFU（每发送者独立 RTP Track 透传不转码）均天然隔离各发端状态，解码缓冲区预留 `60ms`（`2880` 采样）。因此同一频道采用 **「频道上限」+「个人发送档位」** 双层规则：
+
+- 管理员通过 `channel.audioProfile` 设定频道最高音质上限（`low` / `voice` / `high` / `music`）；
+- 每个用户可在本地选择发送档位（`跟随频道` / `省流 32k` / `标准 64k` / `高清 96k` / `音乐 128k`）并可选开启 **弱网自动降码率**；
+- 实际编码档位取 `min(频道上限, 个人偏好, 弱网自适应上限)`，仅当生效档位为 `music` 时旁路降噪；
+- 通话中切换码率无需重连或重新协商（Web 调用 `RTCRtpSender.setParameters()`，Desktop 动态调用编码器 `set_bitrate()` / 热切换帧长）。
 
 ## 5. 数据模型（核心表）
 
@@ -102,8 +107,8 @@ stateDiagram-v2
 
 ## 6. 分阶段路线图
 
-- **Phase 0（当前）**：文档与协议契约定稿、5 仓库脚手架初始化。
-- **Phase 1**：`rushhush-server`（Supervisor + `livekit-server` + `easytier-core` + `certmagic` + SQLite）与 `rushhush-web` 跑通无 Docker 语音闭环。
-- **Phase 2**：`rushhush-desktop`（Tauri v2 + `easytier-core` Sidecar + 原生 Opus-over-EasyTier P2P + 双模切换 + 全局 PTT + 托盘）。
-- **Phase 3**：`rushhush-mobile`（Flutter + LiveKit + 动态库 FFI P2P + 后台保活/CallKit + 蓝牙路由）。
-- **Phase 4**：屏幕共享、RNNoise、游戏悬浮窗、桌面可选 TUN 虚拟局域网联机、E2EE（SFrame）、Bot API。
+- **Phase 0**：文档与协议契约定稿、5 仓库脚手架初始化。
+- **Phase 1（已完成）**：`rushhush-server`（内嵌 Pion WebRTC 音频 SFU + `easytier-core` Sidecar + `certmagic` + SQLite）与 `rushhush-web`（原生 WebRTC + RNNoise WASM 降噪）跑通无 Docker 双进程语音闭环。
+- **Phase 2（已完成核心与桌面壳）**：`rushhush-desktop`（Tauri v2 GUI + `custom-protocol` + `easytier-core` Sidecar + `cpal` 原生音频 + 纯 Rust `RNNoise` / `DeepFilterNet3` + 游戏局域网联机 TUN / TOML 导出）。
+- **Phase 3**：`rushhush-mobile`（Flutter + 原生 WebRTC + 动态库 FFI P2P + 后台保活/CallKit + 蓝牙路由）。
+- **Phase 4**：屏幕共享、RNNoise、内嵌可选 `pion/turn` 中继、游戏悬浮窗、E2EE（SFrame）、Bot API。

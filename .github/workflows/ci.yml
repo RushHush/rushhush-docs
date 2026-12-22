@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: python -m pip install --upgrade pip pyyaml
+
+      - name: Verify core spec files exist
+        run: |
+          python - <<'EOF'
+          from pathlib import Path
+          required = [
+              "README.md",
+              "THIRD_PARTY_NOTICES.md",
+              "architecture/overview.md",
+              "deploy/config.example.yaml",
+              "deploy/self-host-guide.md",
+              "design/ui-spec.md",
+              "specs/error-codes.md",
+              "specs/mesh-ticket.md",
+              "specs/openapi.yaml",
+              "specs/storage-and-attachments.md",
+              "specs/ws-events.md",
+          ]
+          missing = [p for p in required if not Path(p).is_file()]
+          if missing:
+              raise SystemExit(f"Missing required files: {missing}")
+          print(f"Verified {len(required)} core spec files.")
+          EOF
+
+      - name: Validate YAML files
+        run: |
+          python - <<'EOF'
+          from pathlib import Path
+          import yaml
+
+          targets = [
+              "specs/openapi.yaml",
+              "deploy/config.example.yaml",
+          ]
+          for path in targets:
+              data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+              if not isinstance(data, dict):
+                  raise SystemExit(f"{path}: expected top-level YAML mapping")
+              print(f"OK: {path} ({len(data)} top-level keys)")
+          EOF

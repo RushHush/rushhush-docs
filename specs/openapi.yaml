@@ -36,7 +36,7 @@ paths:
   /readyz:
     get:
       tags: [system]
-      summary: 就绪检查（含 DB、LiveKit、EasyTier 子进程状态）
+      summary: 就绪检查（含 DB、内嵌 Pion SFU、EasyTier 子进程状态）
       responses:
         "200":
           description: Ready
@@ -206,7 +206,10 @@ paths:
     post:
       tags: [channels]
       security: [{ bearerAuth: [] }]
-      summary: 创建频道（管理员或获授权成员）
+      summary: 创建频道（仅管理员：owner / admin）
+      description: >-
+        Desktop / Web 客户端管理员（`owner` / `admin`）与 Server Admin 均调用此接口创建频道。
+        创建成功后服务端写入审计日志 `channel.created` 并向全员广播 WS 事件 `channel.created`。
       requestBody:
         required: true
         content:
@@ -220,6 +223,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Channel"
+        "400": { $ref: "#/components/responses/ErrorResponse" }
         "403": { $ref: "#/components/responses/ErrorResponse" }
 
   /channels/{channelId}:
@@ -231,7 +235,12 @@ paths:
     patch:
       tags: [channels]
       security: [{ bearerAuth: [] }]
-      summary: 更新频道配置（名称、上限、传输模式、音频模式等）
+      summary: 更新频道配置（仅管理员：owner / admin）
+      description: |-
+        - **权限要求**：仅 `owner` 或 `admin` 可调用，非管理员返回 `403 FORBIDDEN`。
+        - **局部更新语义**：未传入的字段保持原值不变。
+        - **`password` 语义**：省略字段表示保持现有密码不变；传入 `""` 或 `null` 表示清除密码（`hasPassword` 变为 `false`）；传入非空字符串表示设置或重置密码（`hasPassword` 变为 `true`）。密码变更仅影响后续新加入成员，不踢出当前已在频道内的成员。
+        - **在线副作用**：更新成功后写入审计日志 `channel.updated` 并向全员广播 WS 事件 `channel.updated`；若语音频道的 `transportMode` 或 `p2pMaxPeers` 变化且存在在线语音成员，服务端重新评估传输策略并按需下发 `transport.switch`；若 `audioProfile`（四档频道最高音质上限）变化，在线客户端不断线实时重新钳制自身生效码率并按需热切换降噪/DSP 旁路。
       requestBody:
         required: true
         content:
@@ -245,13 +254,22 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Channel"
+        "400": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
     delete:
       tags: [channels]
       security: [{ bearerAuth: [] }]
-      summary: 删除频道
+      summary: 删除频道（仅管理员：owner / admin）
+      description: >-
+        仅 `owner` 或 `admin` 可调用。若删除的语音频道内存在活跃成员，服务端自动清理其语音会话并下发
+        `voice.member_left`（`reason: "channel_deleted"`），同时广播 WS 事件 `channel.deleted`（`{ channelId }`）
+        并写入审计日志 `channel.deleted`。
       responses:
         "204":
           description: Deleted
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
 
   /channels/{channelId}/join:
     parameters:
@@ -335,16 +353,18 @@ paths:
     post:
       tags: [messages]
       security: [{ bearerAuth: [] }]
-      summary: 发送伴随文字消息
+      summary: 发送伴随文字消息（绑定附件须为 status=ready 且未绑定其他消息）
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [content]
               properties:
-                content: { type: string, minLength: 1, maxLength: 4000 }
+                content: { type: string, maxLength: 4000 }
+                attachmentIds:
+                  type: array
+                  items: { type: string }
       responses:
         "201":
           description: Created
@@ -352,6 +372,171 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Message"
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+
+  /channels/{channelId}/messages/{messageId}/pin:
+    parameters:
+      - name: channelId
+        in: path
+        required: true
+        schema: { type: string }
+      - name: messageId
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      tags: [messages]
+      security: [{ bearerAuth: [] }]
+      summary: 置顶或取消置顶消息（省略 pinned 时自动切换，广播 message.updated）
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pinned: { type: boolean }
+      responses:
+        "200":
+          description: Updated message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+
+  /channels/{channelId}/attachments/presign:
+    parameters:
+      - name: channelId
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      tags: [messages]
+      security: [{ bearerAuth: [] }]
+      summary: 申请附件上传凭证（直传对象存储或回退服务端代理上传）
+      description: >-
+        校验当前用户对目标频道的上传权限、扩展名白名单与声明文件大小。
+        当激活后端为 `aliyun_oss` 或 `s3` 且开启 `direct_upload` 时返回 `mode: "direct"`（附预签名 PUT URL 或 OSS PostObject 表单字段）；
+        当为 `local` 或关闭 `direct_upload` 时返回 `mode: "proxy"`，客户端改走 `POST /channels/{channelId}/attachments`。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PresignAttachmentRequest"
+      responses:
+        "200":
+          description: Presign result (direct or proxy fallback)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PresignAttachmentResponse"
+        "400": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "413": { $ref: "#/components/responses/ErrorResponse" }
+        "503": { $ref: "#/components/responses/ErrorResponse" }
+
+  /channels/{channelId}/attachments/{attachmentId}/complete:
+    parameters:
+      - name: channelId
+        in: path
+        required: true
+        schema: { type: string }
+      - name: attachmentId
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      tags: [messages]
+      security: [{ bearerAuth: [] }]
+      summary: 确认客户端直传完成（服务端执行 Stat 与 Magic Bytes 校验并置为 ready）
+      description: >-
+        校验记录归属、`status == "pending"`、对象实测大小（超过上限或与声明不一致时清理对象并返回错误）以及前 512 字节 Magic Bytes。
+        校验失败时立即删除对象与记录并返回 `400 UNSUPPORTED_MEDIA_TYPE` 或 `413 FILE_TOO_LARGE`。
+      responses:
+        "200":
+          description: Verified and ready attachment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Attachment"
+        "400": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "413": { $ref: "#/components/responses/ErrorResponse" }
+        "503": { $ref: "#/components/responses/ErrorResponse" }
+
+  /channels/{channelId}/attachments:
+    parameters:
+      - name: channelId
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      tags: [messages]
+      security: [{ bearerAuth: [] }]
+      summary: 兼容代理上传附件或图片（单文件受 storage.max_upload_mb 限制，默认 25MB；白名单默认 png/jpg/jpeg/gif/webp/txt/pdf/zip）
+      description: >-
+        供 `local` 后端及 `direct_upload: false` 时使用。写入前执行扩展名、大小与 Magic Bytes 校验，成功后直接落库 `status = "ready"`。
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        "201":
+          description: Uploaded attachment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Attachment"
+        "400": { $ref: "#/components/responses/ErrorResponse" }
+        "413": { $ref: "#/components/responses/ErrorResponse" }
+        "503": { $ref: "#/components/responses/ErrorResponse" }
+
+  /attachments/{attachmentId}:
+    parameters:
+      - name: attachmentId
+        in: path
+        required: true
+        schema: { type: string }
+      - name: thumb
+        in: query
+        required: false
+        description: 传 `1` 时请求图片缩略图；当对象存储后端为 `aliyun_oss` / `s3` 且配置了 `imageProcessStyle` 时在预签名 URL 中附加缩放参数，否则回退原图。
+        schema: { type: string, enum: ["1"] }
+      - name: token
+        in: query
+        required: false
+        description: 可选的查询参数鉴权 Token（用于 `<img>` 等无法附加 Authorization 头的场景，等价于 Bearer）。
+        schema: { type: string }
+    get:
+      tags: [messages]
+      summary: 读取附件文件或重定向至对象存储预签名 URL（支持 ?thumb=1 缩略图）
+      description: >-
+        按记录的 `storage_backend` 透明路由读取：
+        - `local` 后端：流式返回 `200 OK`，强制 `X-Content-Type-Options: nosniff`，非图片强制 `Content-Disposition: attachment`。
+        - `aliyun_oss` / `s3` 后端：签发短时效预签名 URL 并返回 `302 Found`（`Cache-Control: private, no-store`）。
+        仅允许读取 `status == "ready"` 的附件，否则返回 `409 ATTACHMENT_NOT_READY`。
+      responses:
+        "200":
+          description: File content (local backend)
+        "302":
+          description: Redirect to short-lived presigned download URL (aliyun_oss / s3 backend)
+          headers:
+            Location:
+              schema: { type: string, format: uri }
+            Cache-Control:
+              schema: { type: string, const: "private, no-store" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "503": { $ref: "#/components/responses/ErrorResponse" }
 
   /moderation/kick:
     post:
@@ -397,7 +582,7 @@ paths:
     post:
       tags: [moderation]
       security: [{ bearerAuth: [] }]
-      summary: 将成员移动到另一语音频道
+      summary: 将成员移动到另一语音频道（广播 moderation.moved、voice.member_left、voice.member_joined）
       requestBody:
         required: true
         content:
@@ -406,11 +591,14 @@ paths:
               type: object
               required: [userId, targetChannelId]
               properties:
+                channelId: { type: string }
                 userId: { type: string }
                 targetChannelId: { type: string }
       responses:
         "204":
           description: Moved
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
 
   /admin/settings:
     get:
@@ -481,6 +669,140 @@ paths:
               schema:
                 $ref: "#/components/schemas/Invite"
 
+  /admin/users:
+    get:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 获取用户列表
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [users]
+                properties:
+                  users:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/User"
+    post:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 管理员新建账号
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, displayName, password, role]
+              properties:
+                username: { type: string, minLength: 2, maxLength: 32 }
+                displayName: { type: string, minLength: 1, maxLength: 48 }
+                password: { type: string, minLength: 8 }
+                role: { $ref: "#/components/schemas/Role" }
+      responses:
+        "201":
+          description: Created user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /admin/users/{userId}:
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema: { type: string }
+    patch:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 修改用户角色、昵称或封禁状态（保护最后一个 owner 不被降级/封禁）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role: { $ref: "#/components/schemas/Role" }
+                displayName: { type: string, minLength: 1, maxLength: 48 }
+                banned: { type: boolean }
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+
+  /admin/logs:
+    get:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 查询服务端与 Supervisor 最近内存环形日志
+      parameters:
+        - name: source
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 200 }
+      responses:
+        "200":
+          description: Log lines
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [lines]
+                properties:
+                  lines:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/LogLine"
+
+  /admin/processes/{name}/restart:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 平滑重启指定托管子进程
+      responses:
+        "200":
+          description: Restarting
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, name]
+                properties:
+                  status: { type: string, const: restarting }
+                  name: { type: string }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+
+  /admin/backup:
+    get:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 下载 SQLite VACUUM INTO 快照与 config.yaml 组成的 .tar.gz 备份
+      responses:
+        "200":
+          description: Backup archive
+          content:
+            application/gzip:
+              schema:
+                type: string
+                format: binary
+
   /admin/audit-logs:
     get:
       tags: [admin]
@@ -503,6 +825,82 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/AuditLog"
+
+  /admin/storage:
+    get:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 获取运行时文件与对象存储配置（凭证脱敏）及各后端统计
+      responses:
+        "200":
+          description: Storage configuration and per-backend stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStorageResponse"
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+    patch:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 更新存储配置并热切换当前写入后端（无需重启）
+      description: >-
+        仅 `owner` / `admin` 可调用；当 `RUSHHUSH_STORAGE_LOCKED=true` 时返回 `403 FORBIDDEN`。
+        留空或省略密钥字段表示保留数据库已加密保存的密钥；显式清空需传 `clearAccessKeySecret: true` / `clearSecretAccessKey: true`。
+        校验并构建新 `Registry` 成功后才持久化（AES-256-GCM 静态加密）并原子热生效；审计日志 `storage.updated` 禁止写入明文 AK/SK。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStorageSettingsRequest"
+      responses:
+        "200":
+          description: Updated storage configuration (masked)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStorageResponse"
+        "400": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "503": { $ref: "#/components/responses/ErrorResponse" }
+
+  /admin/storage/test:
+    post:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 测试指定存储后端草稿配置连通性（不影响线上 Registry）
+      description: >-
+        对临时构建的驱动实例依次验证 `write`、`stat`、`presign`、`delete` 四项能力并返回耗时与排错告警。
+        草稿中留空的密钥自动回填已保存密钥。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestStorageRequest"
+      responses:
+        "200":
+          description: Connectivity probe result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorageProbeResult"
+        "400": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+
+  /admin/storage/cleanup:
+    post:
+      tags: [admin]
+      security: [{ bearerAuth: [] }]
+      summary: 手动触发一次孤儿附件清理任务（按当前 orphanCleanupHours 阈值）
+      responses:
+        "200":
+          description: Cleanup summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorageCleanupResponse"
+        "403": { $ref: "#/components/responses/ErrorResponse" }
 
   /admin/game-lan:
     get:
@@ -587,7 +985,8 @@ components:
 
     AudioProfile:
       type: string
-      enum: [voice, music]
+      enum: [low, voice, high, music]
+      description: 音频档位 / 频道最高音质上限（`low` 32k/40ms、`voice` 64k/20ms 默认、`high` 96k/20ms、`music` 128k/20ms；服务端兼容接受 `standard` 作为 `voice` 别名）
 
     ApiError:
       type: object
@@ -604,10 +1003,10 @@ components:
         status: { type: string, enum: [ready, degraded] }
         components:
           type: object
-          required: [database, livekit, easytier]
+          required: [database, sfu, easytier]
           properties:
             database: { type: string, enum: [up, down] }
-            livekit: { type: string, enum: [up, down, disabled] }
+            sfu: { type: string, enum: [up, down, disabled] }
             easytier: { type: string, enum: [up, down, disabled] }
 
     ServerInfo:
@@ -684,22 +1083,53 @@ components:
     UpdateChannelRequest:
       type: object
       properties:
-        parentId: { type: string, nullable: true }
-        name: { type: string, minLength: 1, maxLength: 64 }
-        userLimit: { type: integer, minimum: 0 }
-        password: { type: string, nullable: true }
-        position: { type: integer }
-        transportMode: { $ref: "#/components/schemas/TransportMode" }
-        p2pMaxPeers: { type: integer, minimum: 2, maximum: 16 }
-        audioProfile: { $ref: "#/components/schemas/AudioProfile" }
+        parentId:
+          type: string
+          nullable: true
+          description: 所属分类频道 ID；传 `null` 移至顶层，省略则保持不变
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: 频道名称（1–64 个字符）
+        userLimit:
+          type: integer
+          minimum: 0
+          description: 语音频道人数上限（`0` 表示不限制）
+        password:
+          type: string
+          nullable: true
+          description: 频道访问密码。省略保持现有密码不变；传入 `""` 或 `null` 清除密码；传入非空字符串设置或重置密码
+        position:
+          type: integer
+          description: 排序权重，数值越小越靠前
+        transportMode:
+          $ref: "#/components/schemas/TransportMode"
+          description: 语音频道传输策略（`auto` / `server` / `p2p`）
+        p2pMaxPeers:
+          type: integer
+          minimum: 2
+          maximum: 16
+          description: "`auto` 模式下允许直连 P2P 的最大人数（2–16）"
+        audioProfile:
+          $ref: "#/components/schemas/AudioProfile"
+          description: 频道最高音质上限（`low` 32k / `voice` 64k / `high` 96k / `music` 128k；支持同频道多码率共存，客户端实际发送码率取 `min(频道上限, 个人偏好)`）
 
     RtcCredentials:
       type: object
-      required: [url, token, roomName, expiresAt]
+      required: [url, roomName, expiresAt]
       properties:
-        url: { type: string }
+        url: { type: string, example: "builtin://pion" }
         token: { type: string }
         roomName: { type: string }
+        iceServers:
+          type: array
+          items:
+            type: object
+            properties:
+              urls:
+                type: array
+                items: { type: string }
         expiresAt: { type: string, format: date-time }
 
     MeshTicket:
@@ -753,15 +1183,43 @@ components:
         meshTicket:
           $ref: "#/components/schemas/MeshTicket"
 
+    Attachment:
+      type: object
+      required: [id, channelId, uploaderId, filename, contentType, size, isImage, url, createdAt]
+      properties:
+        id: { type: string }
+        channelId: { type: string }
+        uploaderId: { type: string }
+        filename: { type: string }
+        contentType: { type: string }
+        size: { type: integer }
+        isImage: { type: boolean }
+        url: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    LogLine:
+      type: object
+      required: [ts, source, level, message]
+      properties:
+        ts: { type: string, format: date-time }
+        source: { type: string }
+        level: { type: string, enum: [info, warn, error] }
+        message: { type: string }
+
     Message:
       type: object
-      required: [id, channelId, authorId, authorDisplayName, content, createdAt]
+      required: [id, channelId, authorId, authorDisplayName, content, pinned, attachments, createdAt]
       properties:
         id: { type: string }
         channelId: { type: string }
         authorId: { type: string }
         authorDisplayName: { type: string }
         content: { type: string }
+        pinned: { type: boolean }
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Attachment"
         createdAt: { type: string, format: date-time }
         editedAt: { type: string, format: date-time, nullable: true }
 
@@ -800,3 +1258,182 @@ components:
         targetId: { type: string }
         meta: { type: object, additionalProperties: true }
         createdAt: { type: string, format: date-time }
+
+    StorageDriver:
+      type: string
+      enum: [local, aliyun_oss, s3]
+
+    PresignAttachmentRequest:
+      type: object
+      required: [filename, size]
+      properties:
+        filename: { type: string }
+        contentType: { type: string }
+        size: { type: integer, minimum: 1 }
+        sha256: { type: string }
+
+    PresignAttachmentResponse:
+      type: object
+      required: [mode, uploadUrl]
+      properties:
+        mode: { type: string, enum: [direct, proxy] }
+        attachmentId: { type: string }
+        method: { type: string, enum: [PUT, POST] }
+        uploadUrl: { type: string }
+        headers:
+          type: object
+          additionalProperties: { type: string }
+        formFields:
+          type: object
+          additionalProperties: { type: string }
+        expiresAt: { type: string, format: date-time }
+
+    StorageDriverStats:
+      type: object
+      required: [count, bytes]
+      properties:
+        count: { type: integer }
+        bytes: { type: integer }
+
+    LocalStorageSettings:
+      type: object
+      properties:
+        dir: { type: string }
+
+    AliyunOssStorageSettings:
+      type: object
+      properties:
+        region: { type: string }
+        endpoint: { type: string }
+        bucket: { type: string }
+        accessKeyId: { type: string }
+        hasAccessKeySecret: { type: boolean }
+        accessKeySecretMasked: { type: string }
+        uploadMode: { type: string, enum: [put, post] }
+        keyPrefix: { type: string }
+        publicBaseUrl: { type: string }
+        imageProcessStyle: { type: string }
+
+    S3StorageSettings:
+      type: object
+      properties:
+        endpoint: { type: string }
+        region: { type: string }
+        bucket: { type: string }
+        accessKeyId: { type: string }
+        hasSecretAccessKey: { type: boolean }
+        secretAccessKeyMasked: { type: string }
+        forcePathStyle: { type: boolean }
+        keyPrefix: { type: string }
+        publicBaseUrl: { type: string }
+        imageProcessStyle: { type: string }
+
+    StorageSettings:
+      type: object
+      required: [driver, directUpload, maxUploadMb, allowedExtensions, presignUploadTtlSec, presignDownloadTtlSec, requireAuthDownload, orphanCleanupHours, local, aliyunOss, s3]
+      properties:
+        driver: { $ref: "#/components/schemas/StorageDriver" }
+        directUpload: { type: boolean }
+        maxUploadMb: { type: integer, minimum: 1 }
+        allowedExtensions:
+          type: array
+          items: { type: string }
+        presignUploadTtlSec: { type: integer, minimum: 30 }
+        presignDownloadTtlSec: { type: integer, minimum: 30 }
+        requireAuthDownload: { type: boolean }
+        orphanCleanupHours: { type: integer, minimum: 1 }
+        local: { $ref: "#/components/schemas/LocalStorageSettings" }
+        aliyunOss: { $ref: "#/components/schemas/AliyunOssStorageSettings" }
+        s3: { $ref: "#/components/schemas/S3StorageSettings" }
+
+    UpdateAliyunOssStorageSettings:
+      type: object
+      properties:
+        region: { type: string }
+        endpoint: { type: string }
+        bucket: { type: string }
+        accessKeyId: { type: string }
+        accessKeySecret: { type: string, description: "留空或省略表示保留已存密文" }
+        clearAccessKeySecret: { type: boolean }
+        uploadMode: { type: string, enum: [put, post] }
+        keyPrefix: { type: string }
+        publicBaseUrl: { type: string }
+        imageProcessStyle: { type: string }
+
+    UpdateS3StorageSettings:
+      type: object
+      properties:
+        endpoint: { type: string }
+        region: { type: string }
+        bucket: { type: string }
+        accessKeyId: { type: string }
+        secretAccessKey: { type: string, description: "留空或省略表示保留已存密文" }
+        clearSecretAccessKey: { type: boolean }
+        forcePathStyle: { type: boolean }
+        keyPrefix: { type: string }
+        publicBaseUrl: { type: string }
+        imageProcessStyle: { type: string }
+
+    UpdateStorageSettingsRequest:
+      type: object
+      properties:
+        driver: { $ref: "#/components/schemas/StorageDriver" }
+        directUpload: { type: boolean }
+        maxUploadMb: { type: integer, minimum: 1 }
+        allowedExtensions:
+          type: array
+          items: { type: string }
+        presignUploadTtlSec: { type: integer, minimum: 30 }
+        presignDownloadTtlSec: { type: integer, minimum: 30 }
+        requireAuthDownload: { type: boolean }
+        orphanCleanupHours: { type: integer, minimum: 1 }
+        local: { $ref: "#/components/schemas/LocalStorageSettings" }
+        aliyunOss: { $ref: "#/components/schemas/UpdateAliyunOssStorageSettings" }
+        s3: { $ref: "#/components/schemas/UpdateS3StorageSettings" }
+
+    TestStorageRequest:
+      allOf:
+        - $ref: "#/components/schemas/UpdateStorageSettingsRequest"
+        - type: object
+          properties:
+            targetDriver: { $ref: "#/components/schemas/StorageDriver" }
+
+    AdminStorageResponse:
+      type: object
+      required: [availableDrivers, locked, settings, stats]
+      properties:
+        availableDrivers:
+          type: array
+          items: { $ref: "#/components/schemas/StorageDriver" }
+        locked: { type: boolean }
+        settings: { $ref: "#/components/schemas/StorageSettings" }
+        stats:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/StorageDriverStats"
+
+    StorageProbeResult:
+      type: object
+      required: [ok, driver, latencyMs, checks]
+      properties:
+        ok: { type: boolean }
+        driver: { $ref: "#/components/schemas/StorageDriver" }
+        latencyMs: { type: integer }
+        checks:
+          type: object
+          properties:
+            write: { type: boolean }
+            stat: { type: boolean }
+            presign: { type: boolean }
+            delete: { type: boolean }
+        error: { type: string }
+        warnings:
+          type: array
+          items: { type: string }
+
+    StorageCleanupResponse:
+      type: object
+      required: [deletedCount, freedBytes]
+      properties:
+        deletedCount: { type: integer }
+        freedBytes: { type: integer }

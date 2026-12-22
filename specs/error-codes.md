@@ -43,11 +43,21 @@ WebSocket 错误事件格式：`{ "type": "sys.error", "payload": { "refId": "..
 | `NOT_IN_CHANNEL` | 409 | 当前未在该语音频道中 |
 | `TARGET_NOT_IN_CHANNEL` | 404 | 目标成员不在指定频道 |
 
+## 存储与附件错误
+
+| 错误码 | HTTP | 说明 |
+| :--- | :---: | :--- |
+| `STORAGE_CONFIG_INVALID` | 400 | 控制面板提交的存储驱动名非法，或目标后端必填参数缺失 |
+| `UNSUPPORTED_MEDIA_TYPE` | 400 | 扩展名不在白名单，或 Magic Bytes 校验不匹配 |
+| `ATTACHMENT_NOT_READY` | 409 | 绑定消息或下载时附件仍处于 `pending` 状态 |
+| `FILE_TOO_LARGE` | 413 | 声明大小或 `Stat` 实测大小超过 `storage.max_upload_mb` |
+| `STORAGE_UNAVAILABLE` | 503 | 目标存储后端未配置、凭证失效或对象存储不可达 |
+
 ## 子进程与传输层错误（含客户端本地诊断）
 
 | 错误码 | HTTP / 域 | 说明 |
 | :--- | :---: | :--- |
-| `SFU_UNAVAILABLE` | 503 | 内置 `livekit-server` 未就绪或不可达 |
+| `SFU_UNAVAILABLE` | 503 | 内嵌 Pion WebRTC SFU 未启用或初始化失败 |
 | `MESH_UNAVAILABLE` | 503 | 内置 `easytier-core` 引导节点未就绪或不可达 |
 | `P2P_PROBE_TIMEOUT` | Client | EasyTier 打洞探测超时（`auto` 模式下会自动回退 SFU） |
 | `P2P_SIDECAR_EXITED` | Client | 本地 `easytier-core` Sidecar 异常退出 |
