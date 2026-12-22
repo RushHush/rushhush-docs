@@ -32580,6 +32580,76 @@
                       "content": "PTT"
                     }
                   ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Ton5e",
+                  "name": "OV Plugin Badge Row",
+                  "gap": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "IYgd3",
+                      "name": "OV Badge EasyTier",
+                      "stroke": "#7DD95E55",
+                      "strokeWidth": 1,
+                      "fill": "#0F1214E6",
+                      "cornerRadius": 999,
+                      "gap": 5,
+                      "padding": [
+                        3,
+                        8
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "OJ9kb",
+                          "name": "OV Badge Dot",
+                          "width": 5,
+                          "height": 5,
+                          "fill": "$status-p2p"
+                        },
+                        {
+                          "type": "text",
+                          "id": "wexRi",
+                          "name": "OV Badge Text",
+                          "fill": "$status-p2p",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 10,
+                          "fontWeight": "600",
+                          "content": "P2P Mesh · 14ms"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "VQ4yF",
+                      "name": "OV Badge Slot Tag",
+                      "stroke": "#4AA3E855",
+                      "strokeWidth": 1,
+                      "fill": "#233747E6",
+                      "cornerRadius": 999,
+                      "padding": [
+                        3,
+                        7
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "d2lw6h",
+                          "name": "OV Badge Slot Text",
+                          "fill": "$accent-sfu",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 10,
+                          "fontWeight": "600",
+                          "content": "LAN TUN"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -32832,7 +32902,7 @@
                       "fontFamily": "$font-body",
                       "fontSize": 12,
                       "fontWeight": "normal",
-                      "content": "切换悬浮窗显示 (Ctrl+Shift+O)"
+                      "content": "切换悬浮窗显示 (Alt+F9)"
                     }
                   ]
                 },
@@ -32861,6 +32931,374 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "text",
+              "id": "N3fL8u",
+              "x": 32,
+              "y": 230,
+              "name": "OV Locked Caption",
+              "fill": "$text-muted",
+              "fontFamily": "$font-body",
+              "fontSize": 11,
+              "fontWeight": "normal",
+              "content": "锁定穿透态（默认 · Alt+F10 解锁 / Alt+F9 显隐）"
+            },
+            {
+              "type": "frame",
+              "id": "TRE4N",
+              "x": 340,
+              "y": 32,
+              "name": "In-Game Overlay Unlocked",
+              "width": 248,
+              "stroke": "#7DD95E66",
+              "strokeWidth": 1,
+              "fill": "#0F121429",
+              "cornerRadius": 10,
+              "layout": "vertical",
+              "gap": 5,
+              "padding": 6,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "SPqeF",
+                  "name": "OV Drag Bar",
+                  "width": "fill_container",
+                  "height": 30,
+                  "stroke": "$border-subtle",
+                  "strokeWidth": 1,
+                  "fill": "#0F1214E6",
+                  "cornerRadius": 7,
+                  "padding": [
+                    0,
+                    8
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "hGuDP",
+                      "name": "OV Drag Label",
+                      "fill": "$text-primary",
+                      "fontFamily": "$font-body",
+                      "fontSize": 11,
+                      "fontWeight": "600",
+                      "content": "⋮⋮ 拖动调整位置"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "T1o8Ci",
+                      "name": "OV Drag Actions",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ymy9b",
+                          "name": "OV Lock Button",
+                          "stroke": "#7DD95E66",
+                          "strokeWidth": 1,
+                          "fill": "$status-p2p-soft",
+                          "cornerRadius": 4,
+                          "padding": [
+                            2,
+                            6
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "u3ny8R",
+                              "name": "OV Lock Text",
+                              "fill": "$status-p2p",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10,
+                              "fontWeight": "600",
+                              "content": "锁定"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "UNtFM",
+                          "name": "OV Close Button",
+                          "fill": "$bg-surface",
+                          "cornerRadius": 4,
+                          "padding": [
+                            2,
+                            5
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "q2v342",
+                              "name": "OV Close Text",
+                              "fill": "$text-secondary",
+                              "fontFamily": "$font-body",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "×"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "JQnFm",
+                  "name": "OV Edit Status Pill",
+                  "fill": "#00000090",
+                  "cornerRadius": 10,
+                  "gap": 8,
+                  "padding": [
+                    4,
+                    10
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "F60TRF",
+                      "name": "OV Edit Room",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "$font-heading",
+                      "fontSize": 11,
+                      "fontWeight": "700",
+                      "content": "示例语音频道"
+                    },
+                    {
+                      "type": "text",
+                      "id": "d58c5",
+                      "name": "OV Edit Mode",
+                      "fill": "$accent-sfu",
+                      "fontFamily": "$font-mono",
+                      "fontSize": 10,
+                      "fontWeight": "600",
+                      "content": "SFU · 预览"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "HbXwJ",
+                  "name": "OV Sample 示例成员 A",
+                  "height": 29,
+                  "fill": "#000000A6",
+                  "cornerRadius": [
+                    14,
+                    5,
+                    5,
+                    14
+                  ],
+                  "gap": 8,
+                  "padding": [
+                    2,
+                    10,
+                    2,
+                    2
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "POV80",
+                      "name": "OV Sample Ring 示例成员 A",
+                      "width": 24,
+                      "height": 24,
+                      "stroke": "$brand-text",
+                      "strokeWidth": 2,
+                      "fill": "#14171B",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "xPjeK",
+                          "name": "OV Sample Av 示例成员 A",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#253A2B",
+                          "cornerRadius": 11,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "pVNsE",
+                              "name": "OV Sample Init 示例成员 A",
+                              "fill": "#7DD95E",
+                              "fontFamily": "$font-body",
+                              "fontSize": 9,
+                              "fontWeight": "700",
+                              "content": "A"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "rXsi1",
+                      "name": "OV Sample Name 示例成员 A",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "content": "示例成员 A"
+                    },
+                    {
+                      "type": "text",
+                      "id": "XluZf",
+                      "name": "OV Sample Tag 示例成员 A",
+                      "fill": "$brand-text",
+                      "fontFamily": "$font-mono",
+                      "fontSize": 10,
+                      "fontWeight": "600",
+                      "content": "说话中"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "K8VbC1",
+                  "name": "OV Sample 示例成员 B",
+                  "opacity": 0.65,
+                  "height": 29,
+                  "fill": "#0000007A",
+                  "cornerRadius": [
+                    14,
+                    5,
+                    5,
+                    14
+                  ],
+                  "gap": 8,
+                  "padding": [
+                    2,
+                    10,
+                    2,
+                    2
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "mJ0Lo",
+                      "name": "OV Sample Ring 示例成员 B",
+                      "width": 24,
+                      "height": 24,
+                      "stroke": "#00000000",
+                      "fill": "#14171B",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "KsTXU",
+                          "name": "OV Sample Av 示例成员 B",
+                          "width": 22,
+                          "height": 22,
+                          "fill": "#233747",
+                          "cornerRadius": 11,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Aq08d",
+                              "name": "OV Sample Init 示例成员 B",
+                              "fill": "#4AA3E8",
+                              "fontFamily": "$font-body",
+                              "fontSize": 9,
+                              "fontWeight": "700",
+                              "content": "B"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "V6g4l",
+                      "name": "OV Sample Name 示例成员 B",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "400",
+                      "content": "示例成员 B"
+                    },
+                    {
+                      "type": "text",
+                      "id": "iq1K9",
+                      "name": "OV Sample Tag 示例成员 B",
+                      "fill": "$text-secondary",
+                      "fontFamily": "$font-mono",
+                      "fontSize": 10,
+                      "fontWeight": "600",
+                      "content": "16ms"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KyYP2",
+                  "name": "OV Edit Badge Row",
+                  "gap": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Qlw4H",
+                      "name": "OV Edit Badge Slot",
+                      "stroke": "#7DD95E55",
+                      "strokeWidth": 1,
+                      "fill": "#0F1214E6",
+                      "cornerRadius": 999,
+                      "gap": 5,
+                      "padding": [
+                        3,
+                        8
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "uO2w7",
+                          "name": "OV Edit Badge Dot",
+                          "width": 5,
+                          "height": 5,
+                          "fill": "$status-p2p"
+                        },
+                        {
+                          "type": "text",
+                          "id": "HBnG0",
+                          "name": "OV Edit Badge Text",
+                          "fill": "$status-p2p",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 10,
+                          "fontWeight": "600",
+                          "content": "OverlayBadge 槽位"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "QT2gP",
+              "x": 340,
+              "y": 204,
+              "name": "OV Unlocked Caption",
+              "fill": "$text-muted",
+              "fontFamily": "$font-body",
+              "fontSize": 11,
+              "fontWeight": "normal",
+              "content": "解锁编辑态（未入房时自动显示 2 行示例）"
             }
           ]
         },
@@ -41742,6 +42180,3445 @@
                       "fontWeight": "600",
                       "content": "安全约束：封禁并移出需二次确认；服务端会立即移出语音频道、吊销全部会话、轮换 Mesh 密钥，并保护最后一位 owner 账号。",
                       "textGrowth": "fixed-width"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "X62Pl",
+          "x": 1360,
+          "y": 2640,
+          "name": "Desktop Client — 插件管理与扩展槽位 (V1)",
+          "width": 1280,
+          "height": 800,
+          "stroke": "$border-strong",
+          "strokeWidth": 1,
+          "fill": "$bg-canvas",
+          "cornerRadius": 10,
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "k87Z7",
+              "name": "Desktop Titlebar",
+              "width": "fill_container",
+              "height": 38,
+              "stroke": "$border-subtle",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "fill": "$bg-rail",
+              "padding": [
+                0,
+                14
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "XMe9S",
+                  "name": "TB Left",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Ng0aJ",
+                      "name": "Mini Mark",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$accent-sfu-soft",
+                      "cornerRadius": 4,
+                      "gap": 1,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "Pg9np",
+                          "name": "Bar",
+                          "width": 2,
+                          "height": 6,
+                          "fill": "$accent-sfu",
+                          "cornerRadius": 1
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "dMBYk",
+                          "name": "Bar",
+                          "width": 2,
+                          "height": 11,
+                          "fill": "$accent-sfu",
+                          "cornerRadius": 1
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "VrZu6",
+                          "name": "Bar",
+                          "width": 2,
+                          "height": 7,
+                          "fill": "$accent-sfu",
+                          "cornerRadius": 1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "rbCGX",
+                      "name": "App Title",
+                      "fill": "$text-primary",
+                      "fontFamily": "$font-heading",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "RushHush Desktop — 设置"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tDQpB",
+                  "name": "Sidecar Pill",
+                  "fill": "$status-p2p-soft",
+                  "cornerRadius": 999,
+                  "gap": 5,
+                  "padding": [
+                    3,
+                    8
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "sB0wX",
+                      "name": "Sidecar Pill Dot",
+                      "width": 6,
+                      "height": 6,
+                      "fill": "$status-p2p"
+                    },
+                    {
+                      "type": "text",
+                      "id": "lnxgV",
+                      "name": "Sidecar Pill Text",
+                      "fill": "$status-p2p",
+                      "fontFamily": "$font-body",
+                      "fontSize": 11,
+                      "fontWeight": "600",
+                      "content": "rushhush-plugin-easytier · 运行中 (IPC 隔离)"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "rEeZb",
+                  "name": "Window Controls",
+                  "gap": 14,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "SM1OR",
+                      "name": "WC —",
+                      "fill": "$text-secondary",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "—"
+                    },
+                    {
+                      "type": "text",
+                      "id": "VEqZK",
+                      "name": "WC □",
+                      "fill": "$text-secondary",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "□"
+                    },
+                    {
+                      "type": "text",
+                      "id": "lqGin",
+                      "name": "WC ×",
+                      "fill": "$text-secondary",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "×"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "q8uce5",
+              "name": "Plugins Body",
+              "width": 1280,
+              "height": 762,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "U89Hou",
+                  "name": "Plugins Nav",
+                  "width": 248,
+                  "height": 762,
+                  "stroke": "$line-divider",
+                  "strokeWidth": 1,
+                  "fill": "$bg-panel",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "padding": [
+                    20,
+                    14,
+                    14,
+                    14
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "g26Dq",
+                      "name": "PN Title Wrap",
+                      "width": "fill_container",
+                      "padding": [
+                        0,
+                        8,
+                        8,
+                        8
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "PrbDf",
+                          "name": "PN Title Text",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-heading",
+                          "fontSize": 14,
+                          "fontWeight": "700",
+                          "content": "桌面客户端设置"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ulm1f",
+                      "name": "Tab 语音与音频设备",
+                      "width": "fill_container",
+                      "height": 36,
+                      "fill": "#00000000",
+                      "cornerRadius": 6,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "JximA",
+                          "name": "Tab Text 语音与音频设备",
+                          "fill": "$text-secondary",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "400",
+                          "content": "语音与音频设备"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tcNyD",
+                      "name": "Tab 按键说话与系统托盘",
+                      "width": "fill_container",
+                      "height": 36,
+                      "fill": "#00000000",
+                      "cornerRadius": 6,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kkrMt",
+                          "name": "Tab Text 按键说话与系统托盘",
+                          "fill": "$text-secondary",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "400",
+                          "content": "按键说话与系统托盘"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "nGYTG",
+                      "name": "Tab 游戏悬浮窗",
+                      "width": "fill_container",
+                      "height": 36,
+                      "fill": "#00000000",
+                      "cornerRadius": 6,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "R1q1ZZ",
+                          "name": "Tab Text 游戏悬浮窗",
+                          "fill": "$text-secondary",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "400",
+                          "content": "游戏悬浮窗"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KYRwu",
+                      "name": "Tab 插件管理",
+                      "width": "fill_container",
+                      "height": 36,
+                      "fill": "$opacity-active",
+                      "cornerRadius": 6,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "hwRoV",
+                          "name": "Active Bar 插件管理",
+                          "width": 3,
+                          "height": 16,
+                          "fill": "$brand-text",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "j7WlV",
+                          "name": "Tab Text 插件管理",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "content": "插件管理"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "rbHoB",
+                      "name": "Tab 服务器实例",
+                      "width": "fill_container",
+                      "height": 36,
+                      "fill": "#00000000",
+                      "cornerRadius": 6,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "E2LSE",
+                          "name": "Tab Text 服务器实例",
+                          "fill": "$text-secondary",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "400",
+                          "content": "服务器实例"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Mx1Wk",
+                      "name": "Tab 关于与 LGPL-3.0 声明",
+                      "width": "fill_container",
+                      "height": 36,
+                      "fill": "#00000000",
+                      "cornerRadius": 6,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "p1iig",
+                          "name": "Tab Text 关于与 LGPL-3.0 声明",
+                          "fill": "$text-secondary",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "400",
+                          "content": "关于与 LGPL-3.0 声明"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jTvxq",
+                      "name": "Nav Spacer",
+                      "width": "fill_container",
+                      "height": "fill_container"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qnUMq",
+                      "name": "VoiceDock Slot Preview",
+                      "width": "fill_container",
+                      "stroke": "$border-subtle",
+                      "strokeWidth": 1,
+                      "fill": "$bg-input",
+                      "cornerRadius": 8,
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 10,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "tplDR",
+                          "name": "Dock Slot Label",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "VoiceDockAction 扩展槽位示意"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "T9vikG",
+                          "name": "Dock Top Row",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "LtcWz",
+                              "name": "Dock Status",
+                              "fill": "$status-p2p",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "content": "P2P 直连 · 14ms"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "IvTR5",
+                              "name": "Dock Hangup",
+                              "width": 22,
+                              "height": 22,
+                              "fill": "$status-danger-fill",
+                              "cornerRadius": 4,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "S5VlU",
+                                  "name": "Dock Hangup Icon",
+                                  "fill": "#FFFFFF",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 12,
+                                  "fontWeight": "700",
+                                  "content": "×"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "aA2T2",
+                          "name": "Dock Mid Row",
+                          "width": "fill_container",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Cuc4W",
+                              "name": "Dock Audio Test",
+                              "width": "fill_container",
+                              "height": 26,
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-surface",
+                              "cornerRadius": 4,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ZZaWd",
+                                  "name": "Dock Audio Test Text",
+                                  "fill": "$text-secondary",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "音频测试"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "TFnJd",
+                              "name": "Dock Plugin LAN Btn",
+                              "width": "fill_container",
+                              "height": 26,
+                              "stroke": "#7DD95E77",
+                              "strokeWidth": 1,
+                              "fill": "$status-p2p-soft",
+                              "cornerRadius": 4,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "U9Oy6",
+                                  "name": "Dock Plugin LAN Text",
+                                  "fill": "$status-p2p",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 11,
+                                  "fontWeight": "600",
+                                  "content": "局域网联机"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "J3fCdS",
+                      "name": "Back Button",
+                      "width": 116,
+                      "height": 32,
+                      "stroke": "$border-strong",
+                      "strokeWidth": 1,
+                      "cornerRadius": 6,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "OJjan",
+                          "name": "Back Label",
+                          "fill": "$text-secondary",
+                          "fontFamily": "$font-body",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "← 返回主窗口"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KnJmQ",
+                  "name": "Plugins Pane",
+                  "width": 1032,
+                  "height": 762,
+                  "fill": "$bg-canvas",
+                  "layout": "vertical",
+                  "gap": 18,
+                  "padding": [
+                    28,
+                    36
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "LGv5y",
+                      "name": "Pane Header",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "VKzfN",
+                          "name": "Header Left",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "jLAOn",
+                              "name": "Header Title",
+                              "fill": "$text-primary",
+                              "fontFamily": "$font-heading",
+                              "fontSize": 22,
+                              "fontWeight": "700",
+                              "content": "插件管理"
+                            },
+                            {
+                              "type": "text",
+                              "id": "AjRcL",
+                              "name": "Header Sub",
+                              "fill": "$text-secondary",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "进程外 Sidecar 插件 · 崩溃隔离 · 双向 EOF 回收 · 热启停"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Ii6re",
+                              "name": "Header Dir",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "用户插件目录：%APPDATA%\\RushHush\\plugins"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "lTaID",
+                          "name": "Active Caps Row",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "t62jRw",
+                              "name": "Caps Label",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "当前上报活跃能力"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "W7QY2",
+                              "name": "Caps Pills",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "UE1s4",
+                                  "name": "Pill voice.opus",
+                                  "stroke": "#4AA3E855",
+                                  "strokeWidth": 1,
+                                  "fill": "$accent-sfu-soft",
+                                  "cornerRadius": 999,
+                                  "padding": [
+                                    3,
+                                    9
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "bNLoT",
+                                      "name": "Pill Text voice.opus",
+                                      "fill": "$accent-sfu",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 10,
+                                      "fontWeight": "600",
+                                      "content": "voice.opus"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "SeX6i",
+                                  "name": "Pill mesh.easytier",
+                                  "stroke": "#7DD95E55",
+                                  "strokeWidth": 1,
+                                  "fill": "$status-p2p-soft",
+                                  "cornerRadius": 999,
+                                  "padding": [
+                                    3,
+                                    9
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "XrGNE",
+                                      "name": "Pill Text mesh.easytier",
+                                      "fill": "$status-p2p",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 10,
+                                      "fontWeight": "600",
+                                      "content": "mesh.easytier"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "h6D4C",
+                                  "name": "Pill game.lan",
+                                  "stroke": "#7DD95E55",
+                                  "strokeWidth": 1,
+                                  "fill": "$status-p2p-soft",
+                                  "cornerRadius": 999,
+                                  "padding": [
+                                    3,
+                                    9
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ODiNq",
+                                      "name": "Pill Text game.lan",
+                                      "fill": "$status-p2p",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 10,
+                                      "fontWeight": "600",
+                                      "content": "game.lan"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "g8kOCc",
+                      "name": "EasyTier Plugin Card",
+                      "width": "fill_container",
+                      "stroke": "$border-subtle",
+                      "strokeWidth": 1,
+                      "fill": "$bg-panel",
+                      "cornerRadius": 8,
+                      "layout": "vertical",
+                      "gap": 16,
+                      "padding": 20,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "D9ujnw",
+                          "name": "Card Top Row",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "a9ciB",
+                              "name": "CT Left",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "B3iaFW",
+                                  "name": "Plugin Title Row",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "XzCsP",
+                                      "name": "Plugin Name",
+                                      "fill": "$text-primary",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 16,
+                                      "fontWeight": "700",
+                                      "content": "EasyTier P2P 与局域网联机"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Q7Ercb",
+                                      "name": "Plugin Id",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "rushhush.easytier · v0.1.0"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "SIC65",
+                                  "name": "Plugin Meta Pills",
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "O8r1o",
+                                      "name": "Pill 随包内置",
+                                      "stroke": "$border-subtle",
+                                      "strokeWidth": 1,
+                                      "fill": "$bg-surface",
+                                      "cornerRadius": 999,
+                                      "padding": [
+                                        3,
+                                        9
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "d0IHv",
+                                          "name": "Pill Text 随包内置",
+                                          "fill": "$text-secondary",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 10,
+                                          "fontWeight": "600",
+                                          "content": "随包内置"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "k24yu",
+                                      "name": "Pill 运行中",
+                                      "stroke": "#7DD95E55",
+                                      "strokeWidth": 1,
+                                      "fill": "$status-p2p-soft",
+                                      "cornerRadius": 999,
+                                      "padding": [
+                                        3,
+                                        9
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "jfiE9",
+                                          "name": "Pill Text 运行中",
+                                          "fill": "$status-p2p",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 10,
+                                          "fontWeight": "600",
+                                          "content": "运行中"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "tbrqW",
+                                      "name": "Pill SHA-256 已校验",
+                                      "stroke": "#4AA3E855",
+                                      "strokeWidth": 1,
+                                      "fill": "$accent-sfu-soft",
+                                      "cornerRadius": 999,
+                                      "padding": [
+                                        3,
+                                        9
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "Mv22Z",
+                                          "name": "Pill Text SHA-256 已校验",
+                                          "fill": "$accent-sfu",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 10,
+                                          "fontWeight": "600",
+                                          "content": "SHA-256 已校验"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "o2Xfl",
+                                      "name": "Pill mesh.easytier",
+                                      "stroke": "$border-subtle",
+                                      "strokeWidth": 1,
+                                      "fill": "$bg-recessed",
+                                      "cornerRadius": 999,
+                                      "padding": [
+                                        3,
+                                        9
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "voitp",
+                                          "name": "Pill Text mesh.easytier",
+                                          "fill": "$text-secondary",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 10,
+                                          "fontWeight": "600",
+                                          "content": "mesh.easytier"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "i0VXC",
+                                      "name": "Pill game.lan",
+                                      "stroke": "$border-subtle",
+                                      "strokeWidth": 1,
+                                      "fill": "$bg-recessed",
+                                      "cornerRadius": 999,
+                                      "padding": [
+                                        3,
+                                        9
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "KJe6c",
+                                          "name": "Pill Text game.lan",
+                                          "fill": "$text-secondary",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 10,
+                                          "fontWeight": "600",
+                                          "content": "game.lan"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "yFIqf",
+                              "name": "CT Right Controls",
+                              "gap": 10,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "A5lBr",
+                                  "name": "Reload Button",
+                                  "stroke": "$border-subtle",
+                                  "strokeWidth": 1,
+                                  "fill": "$bg-surface",
+                                  "cornerRadius": 6,
+                                  "padding": [
+                                    6,
+                                    12
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "KJs65",
+                                      "name": "Reload Text",
+                                      "fill": "$text-secondary",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "重载插件"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "QyAiq",
+                                  "name": "Plugin Toggle On",
+                                  "width": 44,
+                                  "height": 24,
+                                  "fill": "$brand-fill",
+                                  "cornerRadius": 999,
+                                  "padding": 3,
+                                  "justifyContent": "end",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "HcYZn",
+                                      "name": "Toggle Knob",
+                                      "width": 18,
+                                      "height": 18,
+                                      "fill": "#FFFFFF"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "LuPrf",
+                          "name": "Card Divider",
+                          "width": "fill_container",
+                          "height": 1,
+                          "fill": "$line-divider"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "YIbtv",
+                          "name": "SettingsPluginPanel UiSpec",
+                          "width": "fill_container",
+                          "stroke": "$border-subtle",
+                          "strokeWidth": 1,
+                          "fill": "$bg-recessed",
+                          "cornerRadius": 8,
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "uHH6F",
+                              "name": "SP Header",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "OjHyz",
+                                  "name": "SP Title",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 13,
+                                  "fontWeight": "600",
+                                  "content": "声明式面板 · SettingsPluginPanel（双独立会话槽位）"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "VmyUH",
+                                  "name": "Pill Named Pipe · 9B 帧",
+                                  "stroke": "$border-subtle",
+                                  "strokeWidth": 1,
+                                  "fill": "$bg-input",
+                                  "cornerRadius": 999,
+                                  "padding": [
+                                    3,
+                                    9
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "nrB9Z",
+                                      "name": "Pill Text Named Pipe · 9B 帧",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 10,
+                                      "fontWeight": "600",
+                                      "content": "Named Pipe · 9B 帧"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "p3Gdld",
+                              "name": "Session Row 语音 P2P 会话",
+                              "width": "fill_container",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-input",
+                              "cornerRadius": 6,
+                              "padding": [
+                                12,
+                                14
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "HUdCz",
+                                  "name": "SL 语音 P2P 会话",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "POHrr",
+                                      "name": "SLT 语音 P2P 会话",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "KtVdW",
+                                          "name": "SN 语音 P2P 会话",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 13,
+                                          "fontWeight": "600",
+                                          "content": "语音 P2P 会话"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "jKB4F",
+                                          "name": "Pill --no-tun",
+                                          "stroke": "$border-subtle",
+                                          "strokeWidth": 1,
+                                          "fill": "$bg-surface",
+                                          "cornerRadius": 999,
+                                          "padding": [
+                                            3,
+                                            9
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "QE8c0",
+                                              "name": "Pill Text --no-tun",
+                                              "fill": "$text-secondary",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 10,
+                                              "fontWeight": "600",
+                                              "content": "--no-tun"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "IzyJB",
+                                          "name": "Pill 运行中",
+                                          "stroke": "#00000000",
+                                          "fill": "$status-p2p-soft",
+                                          "cornerRadius": 999,
+                                          "padding": [
+                                            3,
+                                            9
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "m5RaG",
+                                              "name": "Pill Text 运行中",
+                                              "fill": "$status-p2p",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 10,
+                                              "fontWeight": "600",
+                                              "content": "运行中"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "HxNBy",
+                                      "name": "SD 语音 P2P 会话",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "隔离网：rh-s9k2m7-ch_squad · 10.144.12.2/24 · PID 18420 · 端口转发 127.0.0.1:29100"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "xoa4W",
+                                  "name": "SB 语音 P2P 会话",
+                                  "stroke": "#F64E5466",
+                                  "strokeWidth": 1,
+                                  "fill": "$status-danger-soft",
+                                  "cornerRadius": 6,
+                                  "padding": [
+                                    6,
+                                    12
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "GBj2v",
+                                      "name": "SBT 语音 P2P 会话",
+                                      "fill": "$status-danger",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 12,
+                                      "fontWeight": "500",
+                                      "content": "停止语音会话"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "azUSI",
+                              "name": "Session Row 游戏局域网联机",
+                              "width": "fill_container",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-input",
+                              "cornerRadius": 6,
+                              "padding": [
+                                12,
+                                14
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "ZvhGO",
+                                  "name": "SL 游戏局域网联机",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "RtXAg",
+                                      "name": "SLT 游戏局域网联机",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "ipqrk",
+                                          "name": "SN 游戏局域网联机",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 13,
+                                          "fontWeight": "600",
+                                          "content": "游戏局域网联机"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "j2LqUu",
+                                          "name": "Pill TUN",
+                                          "stroke": "$border-subtle",
+                                          "strokeWidth": 1,
+                                          "fill": "$bg-surface",
+                                          "cornerRadius": 999,
+                                          "padding": [
+                                            3,
+                                            9
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "p5Tjy0",
+                                              "name": "Pill Text TUN",
+                                              "fill": "$text-secondary",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 10,
+                                              "fontWeight": "600",
+                                              "content": "TUN"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "PDLT9",
+                                          "name": "Pill 独立会话 · 待启动",
+                                          "stroke": "#00000000",
+                                          "fill": "$bg-surface",
+                                          "cornerRadius": 999,
+                                          "padding": [
+                                            3,
+                                            9
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "rVExl",
+                                              "name": "Pill Text 独立会话 · 待启动",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 10,
+                                              "fontWeight": "600",
+                                              "content": "独立会话 · 待启动"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "U3QlMB",
+                                      "name": "SD 游戏局域网联机",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "启动 TUN 不会中断当前语音 P2P 会话 · 支持导出 easytier.toml"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "WYl2y",
+                                  "name": "SB 游戏局域网联机",
+                                  "stroke": "$border-subtle",
+                                  "strokeWidth": 1,
+                                  "fill": "$bg-surface",
+                                  "cornerRadius": 6,
+                                  "padding": [
+                                    6,
+                                    12
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "s3PjoY",
+                                      "name": "SBT 游戏局域网联机",
+                                      "fill": "$text-primary",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 12,
+                                      "fontWeight": "500",
+                                      "content": "打开局域网联机"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "OWnIJ",
+                              "name": "SP Footer Row",
+                              "width": "fill_container",
+                              "padding": [
+                                4,
+                                0,
+                                0,
+                                0
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "msmZ6",
+                                  "name": "SP Footer Btns",
+                                  "gap": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "ItMq9",
+                                      "name": "Btn Refresh",
+                                      "stroke": "$border-subtle",
+                                      "strokeWidth": 1,
+                                      "fill": "$bg-surface",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        5,
+                                        12
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "e8z5s",
+                                          "name": "Btn Refresh Text",
+                                          "fill": "$text-secondary",
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "刷新状态"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "TLzNy",
+                                      "name": "Btn Logs",
+                                      "stroke": "$border-subtle",
+                                      "strokeWidth": 1,
+                                      "fill": "$bg-surface",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        5,
+                                        12
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "SR8f5",
+                                          "name": "Btn Logs Text",
+                                          "fill": "$text-secondary",
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "展开日志 (120行缓冲)"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "zDDob",
+                                  "name": "SP Binary Info",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "内核：plugins/rushhush.easytier/easytier-core.exe（已就绪）"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RpVAn",
+                      "name": "Fallback State Card",
+                      "width": "fill_container",
+                      "stroke": "#4AA3E866",
+                      "strokeWidth": 1,
+                      "fill": "$bg-recessed",
+                      "cornerRadius": 8,
+                      "gap": 16,
+                      "padding": 18,
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "c5X7md",
+                          "name": "FB Left",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "c1oGB",
+                              "name": "FB Title Row",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "YAS4A",
+                                  "name": "FB Title",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 14,
+                                  "fontWeight": "700",
+                                  "content": "停用 / 崩溃降级态示意（热拔插回落）"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "enPMS",
+                                  "name": "Pill 已停用 · SFU 回落",
+                                  "stroke": "#4AA3E855",
+                                  "strokeWidth": 1,
+                                  "fill": "$accent-sfu-soft",
+                                  "cornerRadius": 999,
+                                  "padding": [
+                                    3,
+                                    9
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ZbQFB",
+                                      "name": "Pill Text 已停用 · SFU 回落",
+                                      "fill": "$accent-sfu",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 10,
+                                      "fontWeight": "600",
+                                      "content": "已停用 · SFU 回落"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "EIstP",
+                              "name": "FB Desc",
+                              "width": "fill_container",
+                              "fill": "$text-secondary",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "EasyTier P2P 插件未运行或异常退出时，主客户端通过 session.capabilities_update 通知服务端，通话自动无缝回落至 Server SFU 转发；VoiceDockAction 与 OverlayBadge 槽位及本地草稿态（PluginUiDrafts）自动清理。",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KuUu8",
+                          "name": "FB Enable Button",
+                          "width": 136,
+                          "fill": "$brand-fill",
+                          "cornerRadius": 6,
+                          "padding": [
+                            8,
+                            16
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "l0EgPH",
+                              "name": "FB Enable Text",
+                              "fill": "#FFFFFF",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "600",
+                              "content": "启用插件恢复 P2P"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "aKjCl",
+                      "name": "Slot Summary Strip",
+                      "width": "fill_container",
+                      "stroke": "$border-subtle",
+                      "strokeWidth": 1,
+                      "fill": "$bg-panel",
+                      "cornerRadius": 8,
+                      "padding": [
+                        12,
+                        16
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "RXgDF",
+                          "name": "Slot Summary Label",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-body",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "V1 已启用扩展槽位（最多 256 节点 / 16 层 · 乐观草稿态）"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KJTB8",
+                          "name": "Slot Summary Pills",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "VUlLM",
+                              "name": "Pill SettingsPluginPanel",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-recessed",
+                              "cornerRadius": 999,
+                              "padding": [
+                                3,
+                                9
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "XzNLB",
+                                  "name": "Pill Text SettingsPluginPanel",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "600",
+                                  "content": "SettingsPluginPanel"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ZuCef",
+                              "name": "Pill VoiceDockAction",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-recessed",
+                              "cornerRadius": 999,
+                              "padding": [
+                                3,
+                                9
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "X6RbnC",
+                                  "name": "Pill Text VoiceDockAction",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "600",
+                                  "content": "VoiceDockAction"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "kSLc3",
+                              "name": "Pill OverlayBadge",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-recessed",
+                              "cornerRadius": 999,
+                              "padding": [
+                                3,
+                                9
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "hrRmu",
+                                  "name": "Pill Text OverlayBadge",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "600",
+                                  "content": "OverlayBadge"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "vyB6r",
+                              "name": "Pill Builtin Fallback",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-recessed",
+                              "cornerRadius": 999,
+                              "padding": [
+                                3,
+                                9
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "JzblJ",
+                                  "name": "Pill Text Builtin Fallback",
+                                  "fill": "$text-secondary",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "600",
+                                  "content": "Builtin Fallback"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "rSMqQ",
+          "x": 2720,
+          "y": 2640,
+          "name": "Desktop Client — EasyTier 详细配置",
+          "width": 1280,
+          "height": 800,
+          "stroke": "$border-strong",
+          "strokeWidth": 1,
+          "fill": "$bg-canvas",
+          "cornerRadius": 10,
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "C8Pfl",
+              "name": "Desktop Titlebar",
+              "width": "fill_container",
+              "height": 38,
+              "stroke": "$border-subtle",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "fill": "$bg-rail",
+              "padding": [
+                0,
+                14
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "cXfE5",
+                  "name": "TB Left",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ua2oD",
+                      "name": "Mini Mark",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$accent-sfu-soft",
+                      "cornerRadius": 4,
+                      "gap": 1,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "FooCg",
+                          "name": "Bar",
+                          "width": 2,
+                          "height": 6,
+                          "fill": "$accent-sfu",
+                          "cornerRadius": 1
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "uTQ22",
+                          "name": "Bar",
+                          "width": 2,
+                          "height": 11,
+                          "fill": "$accent-sfu",
+                          "cornerRadius": 1
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "ZBRax",
+                          "name": "Bar",
+                          "width": 2,
+                          "height": 7,
+                          "fill": "$accent-sfu",
+                          "cornerRadius": 1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "mQjg5",
+                      "name": "App Title",
+                      "fill": "$text-primary",
+                      "fontFamily": "$font-heading",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "RushHush Desktop — 设置"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "vYDru",
+                  "name": "Sidecar Pill",
+                  "fill": "$status-p2p-soft",
+                  "cornerRadius": 999,
+                  "gap": 5,
+                  "padding": [
+                    3,
+                    8
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "S1CC7b",
+                      "name": "Sidecar Pill Dot",
+                      "width": 6,
+                      "height": 6,
+                      "fill": "$status-p2p"
+                    },
+                    {
+                      "type": "text",
+                      "id": "l1Phr8",
+                      "name": "Sidecar Pill Text",
+                      "fill": "$status-p2p",
+                      "fontFamily": "$font-body",
+                      "fontSize": 11,
+                      "fontWeight": "600",
+                      "content": "EasyTier 插件 · 联机配置与频道同步"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "M0oqGK",
+                  "name": "Window Controls",
+                  "gap": 14,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "p62we",
+                      "name": "WC —",
+                      "fill": "$text-secondary",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "—"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Ku8eb",
+                      "name": "WC □",
+                      "fill": "$text-secondary",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "□"
+                    },
+                    {
+                      "type": "text",
+                      "id": "TIFQV",
+                      "name": "WC ×",
+                      "fill": "$text-secondary",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "×"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "B6sNX",
+              "name": "EasyTier Config Body",
+              "width": 1280,
+              "layout": "vertical",
+              "gap": 8,
+              "padding": [
+                12,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "U4Ng8s",
+                  "name": "SubTab Bar",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UCCVk",
+                      "name": "SubTab Group",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "rU0U6",
+                          "name": "SubTab Console",
+                          "stroke": "$border-subtle",
+                          "strokeWidth": 1,
+                          "fill": "$bg-surface",
+                          "cornerRadius": 6,
+                          "padding": [
+                            7,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vbFsG",
+                              "name": "SubTab Console Text",
+                              "fill": "$text-secondary",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "500",
+                              "content": "联机控制台"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "icS2K",
+                          "name": "SubTab Config Active",
+                          "stroke": "$status-p2p",
+                          "strokeWidth": 1,
+                          "fill": "$status-p2p-soft",
+                          "cornerRadius": 6,
+                          "padding": [
+                            7,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "N6MJjL",
+                              "name": "SubTab Config Text",
+                              "fill": "$text-primary",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "600",
+                              "content": "EasyTier 配置"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Y4NEXc",
+                      "name": "Sync Info Right",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "NzheZ",
+                          "name": "Pill 与当前频道隔离网一致",
+                          "stroke": "#4AA3E855",
+                          "strokeWidth": 1,
+                          "fill": "$accent-sfu-soft",
+                          "cornerRadius": 999,
+                          "padding": [
+                            3,
+                            9
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "XS3UV",
+                              "name": "Pill Text 与当前频道隔离网一致",
+                              "fill": "$accent-sfu",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 10,
+                              "fontWeight": "600",
+                              "content": "与当前频道隔离网一致"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "HANG6",
+                          "name": "Config Path Hint",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "%APPDATA%\\RushHush\\plugins\\rushhush.easytier\\config.json"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "j3VlV2",
+                  "name": "Group 1 Basic Card",
+                  "width": "fill_container",
+                  "stroke": "$border-subtle",
+                  "strokeWidth": 1,
+                  "fill": "$bg-panel",
+                  "cornerRadius": 8,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": [
+                    10,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "OuXz1",
+                      "name": "G1 Header",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "uDhH4",
+                          "name": "G1 Title",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-heading",
+                          "fontSize": 14,
+                          "fontWeight": "700",
+                          "content": "1. 基础联机设置（房间名与密钥跟随当前频道）"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "u8Bxz",
+                          "name": "Pill 默认展开 · 只读房间隔离",
+                          "stroke": "$border-subtle",
+                          "strokeWidth": 1,
+                          "fill": "$bg-recessed",
+                          "cornerRadius": 999,
+                          "padding": [
+                            3,
+                            9
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "jjWQD",
+                              "name": "Pill Text 默认展开 · 只读房间隔离",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 10,
+                              "fontWeight": "600",
+                              "content": "默认展开 · 只读房间隔离"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ho1nx",
+                      "name": "Channel Ticket ReadOnly",
+                      "width": "fill_container",
+                      "stroke": "$border-subtle",
+                      "strokeWidth": 1,
+                      "fill": "$bg-input",
+                      "cornerRadius": 6,
+                      "gap": 20,
+                      "padding": [
+                        7,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "aMk8Y",
+                          "name": "RO Net",
+                          "fill": "$text-secondary",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "网络：rhg-s9k2m7-ch_squad"
+                        },
+                        {
+                          "type": "text",
+                          "id": "E9v69",
+                          "name": "RO IP",
+                          "fill": "$status-p2p",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "票据 IP：10.144.20.2/24"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ihmhb",
+                          "name": "RO Peer",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "引导节点：udp://voice.rushhush.local:11010"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u2Jq94",
+                      "name": "G1 Form Row",
+                      "width": "fill_container",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Spmdd",
+                          "name": "Field Hostname",
+                          "width": 260,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ibcie",
+                              "name": "Host Label",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "成员名 / 主机名 (--hostname)"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "iGGL1",
+                              "name": "Host Input",
+                              "width": "fill_container",
+                              "height": 34,
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-input",
+                              "cornerRadius": 6,
+                              "padding": [
+                                0,
+                                10
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "sMGcH",
+                                  "name": "Host Value",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "林澈-PC"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "p1ZIH",
+                          "name": "Field IP Mode",
+                          "width": 320,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "cXaVK",
+                              "name": "IP Label",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "虚拟 IP 分配方式"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "fcQZu",
+                              "name": "IP Mode Segmented",
+                              "width": "fill_container",
+                              "gap": 6,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "gnCXN",
+                                  "name": "IP Ticket",
+                                  "width": "fill_container",
+                                  "stroke": "$status-p2p",
+                                  "strokeWidth": 1,
+                                  "fill": "$status-p2p-soft",
+                                  "cornerRadius": 6,
+                                  "padding": [
+                                    7,
+                                    10
+                                  ],
+                                  "justifyContent": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "LHf7r",
+                                      "name": "IP Ticket Text",
+                                      "fill": "$text-primary",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "600",
+                                      "content": "跟随频道票据"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "P3B5I",
+                                  "name": "IP DHCP",
+                                  "width": "fill_container",
+                                  "stroke": "$border-subtle",
+                                  "strokeWidth": 1,
+                                  "fill": "$bg-input",
+                                  "cornerRadius": 6,
+                                  "padding": [
+                                    7,
+                                    10
+                                  ],
+                                  "justifyContent": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "LilPE",
+                                      "name": "IP DHCP Text",
+                                      "fill": "$text-secondary",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "DHCP 自动"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "bIR6W",
+                                  "name": "IP Static",
+                                  "width": "fill_container",
+                                  "stroke": "$border-subtle",
+                                  "strokeWidth": 1,
+                                  "fill": "$bg-input",
+                                  "cornerRadius": 6,
+                                  "padding": [
+                                    7,
+                                    10
+                                  ],
+                                  "justifyContent": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "th1UH",
+                                      "name": "IP Static Text",
+                                      "fill": "$text-secondary",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "静态 IP"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "OUlQX",
+                          "name": "Field Extra Peers",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "gUhu3",
+                              "name": "Peers Label",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "追加公共/中继节点 (peers)"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "lwP6U",
+                              "name": "Peers Input Row",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "QAfH4",
+                                  "name": "Peer Input",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$border-subtle",
+                                  "strokeWidth": 1,
+                                  "fill": "$bg-input",
+                                  "cornerRadius": 6,
+                                  "padding": [
+                                    0,
+                                    10
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Za6Ix",
+                                      "name": "Peer Placeholder",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "tcp://relay.example.com:11010"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "jQoAB",
+                                  "name": "Peer Add Btn",
+                                  "height": 34,
+                                  "stroke": "$border-subtle",
+                                  "strokeWidth": 1,
+                                  "fill": "$bg-surface",
+                                  "cornerRadius": 6,
+                                  "padding": [
+                                    0,
+                                    12
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "eYDPB",
+                                      "name": "Peer Add Text",
+                                      "fill": "$text-primary",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "+ 添加"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "A73Gq4",
+                      "name": "Extra Peers Chips",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "RmCFF",
+                          "name": "Pill tcp://s4.airgame.net:20010  ×",
+                          "stroke": "$border-subtle",
+                          "strokeWidth": 1,
+                          "fill": "$bg-recessed",
+                          "cornerRadius": 999,
+                          "padding": [
+                            3,
+                            9
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "zYA2a",
+                              "name": "Pill Text tcp://s4.airgame.net:20010  ×",
+                              "fill": "$text-secondary",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 10,
+                              "fontWeight": "600",
+                              "content": "tcp://s4.airgame.net:20010  ×"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "h0JWpm",
+                          "name": "Pill udp://backup.example.net:11010  ×",
+                          "stroke": "$border-subtle",
+                          "strokeWidth": 1,
+                          "fill": "$bg-recessed",
+                          "cornerRadius": 999,
+                          "padding": [
+                            3,
+                            9
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "d5QmD",
+                              "name": "Pill Text udp://backup.example.net:11010  ×",
+                              "fill": "$text-secondary",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 10,
+                              "fontWeight": "600",
+                              "content": "udp://backup.example.net:11010  ×"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Z4h3uS",
+                  "name": "Group 2 Game Accel Card",
+                  "width": "fill_container",
+                  "stroke": "$border-subtle",
+                  "strokeWidth": 1,
+                  "fill": "$bg-panel",
+                  "cornerRadius": 8,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": [
+                    10,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "zZHuI",
+                      "name": "G2 Header",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "I7bWMO",
+                          "name": "G2 Title",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-heading",
+                          "fontSize": 14,
+                          "fontWeight": "700",
+                          "content": "2. 游戏加速与局域网广播"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "YeC7Z",
+                          "name": "Pill 默认展开 · 联机高频项",
+                          "stroke": "#7DD95E55",
+                          "strokeWidth": 1,
+                          "fill": "$status-p2p-soft",
+                          "cornerRadius": 999,
+                          "padding": [
+                            3,
+                            9
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "XzTX4",
+                              "name": "Pill Text 默认展开 · 联机高频项",
+                              "fill": "$status-p2p",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 10,
+                              "fontWeight": "600",
+                              "content": "默认展开 · 联机高频项"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "T5rOd",
+                      "name": "G2 Grid",
+                      "width": "fill_container",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "RgWit",
+                          "name": "G2 Col A",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "YWLSt",
+                              "name": "Switch Row UDP 广播中继",
+                              "width": "fill_container",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-recessed",
+                              "cornerRadius": 6,
+                              "padding": [
+                                6,
+                                10
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "c7S1R",
+                                  "name": "SWL UDP 广播中继",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "pEyF4",
+                                      "name": "SWT UDP 广播中继",
+                                      "gap": 6,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "uX5tj",
+                                          "name": "SWTitle UDP 广播中继",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "600",
+                                          "content": "UDP 广播中继"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "NahpO",
+                                          "name": "Pill 需管理员权限",
+                                          "stroke": "#FFB40A55",
+                                          "strokeWidth": 1,
+                                          "fill": "$status-relay-soft",
+                                          "cornerRadius": 999,
+                                          "padding": [
+                                            3,
+                                            9
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "n7VdQ",
+                                              "name": "Pill Text 需管理员权限",
+                                              "fill": "$status-relay",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 10,
+                                              "fontWeight": "600",
+                                              "content": "需管理员权限"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "qGARg",
+                                      "name": "SWDesc UDP 广播中继",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "Minecraft 等局域网自动搜房必备 (--enable-udp-broadcast-relay)"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "q2tgqm",
+                                  "name": "Toggle On",
+                                  "width": 36,
+                                  "height": 20,
+                                  "fill": "$brand-fill",
+                                  "cornerRadius": 999,
+                                  "padding": 2,
+                                  "justifyContent": "end",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "rdP40",
+                                      "name": "Knob",
+                                      "width": 16,
+                                      "height": 16,
+                                      "fill": "#FFFFFF"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "HRDxO",
+                              "name": "Switch Row 启用 KCP 代理",
+                              "width": "fill_container",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-recessed",
+                              "cornerRadius": 6,
+                              "padding": [
+                                6,
+                                10
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "TnJ8C",
+                                  "name": "SWL 启用 KCP 代理",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "RszEZ",
+                                      "name": "SWT 启用 KCP 代理",
+                                      "gap": 6,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "FFnRH",
+                                          "name": "SWTitle 启用 KCP 代理",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "600",
+                                          "content": "启用 KCP 代理"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "xzw3S",
+                                      "name": "SWDesc 启用 KCP 代理",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "高丢包网络改善 TCP 联机抖动 (--enable-kcp-proxy)"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "X5UeD",
+                                  "name": "Toggle Off",
+                                  "width": 36,
+                                  "height": 20,
+                                  "fill": "$bg-button",
+                                  "cornerRadius": 999,
+                                  "padding": 2,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "E2WBs",
+                                      "name": "Knob",
+                                      "width": 16,
+                                      "height": 16,
+                                      "fill": "#FFFFFF"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "waJim",
+                              "name": "Switch Row 禁用 KCP 入站",
+                              "width": "fill_container",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-recessed",
+                              "cornerRadius": 6,
+                              "padding": [
+                                6,
+                                10
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "xIftN",
+                                  "name": "SWL 禁用 KCP 入站",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "SzMbC",
+                                      "name": "SWT 禁用 KCP 入站",
+                                      "gap": 6,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "P3bal",
+                                          "name": "SWTitle 禁用 KCP 入站",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "600",
+                                          "content": "禁用 KCP 入站"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "fAUEw",
+                                      "name": "SWDesc 禁用 KCP 入站",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "拒绝其他节点向本机发起 KCP 代理 (--disable-kcp-input)"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Nuk4V",
+                                  "name": "Toggle Off",
+                                  "width": 36,
+                                  "height": 20,
+                                  "fill": "$bg-button",
+                                  "cornerRadius": 999,
+                                  "padding": 2,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "Pc84T",
+                                      "name": "Knob",
+                                      "width": 16,
+                                      "height": 16,
+                                      "fill": "#FFFFFF"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "XOdJp",
+                          "name": "G2 Col B",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "s8Hpn0",
+                              "name": "Switch Row 延迟优先路由",
+                              "width": "fill_container",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-recessed",
+                              "cornerRadius": 6,
+                              "padding": [
+                                6,
+                                10
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "bVhlr",
+                                  "name": "SWL 延迟优先路由",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Cx9iE",
+                                      "name": "SWT 延迟优先路由",
+                                      "gap": 6,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "N257np",
+                                          "name": "SWTitle 延迟优先路由",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "600",
+                                          "content": "延迟优先路由"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "OJctR",
+                                      "name": "SWDesc 延迟优先路由",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "优先选择最低 RTT 路径转发 (--latency-first)"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "jbOzs",
+                                  "name": "Toggle On",
+                                  "width": 36,
+                                  "height": 20,
+                                  "fill": "$brand-fill",
+                                  "cornerRadius": 999,
+                                  "padding": 2,
+                                  "justifyContent": "end",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "C56OY",
+                                      "name": "Knob",
+                                      "width": 16,
+                                      "height": 16,
+                                      "fill": "#FFFFFF"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "No5nV",
+                              "name": "Switch Row 启用 QUIC 代理",
+                              "width": "fill_container",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-recessed",
+                              "cornerRadius": 6,
+                              "padding": [
+                                6,
+                                10
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "w26EK",
+                                  "name": "SWL 启用 QUIC 代理",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "HweQZ",
+                                      "name": "SWT 启用 QUIC 代理",
+                                      "gap": 6,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "E7sgmf",
+                                          "name": "SWTitle 启用 QUIC 代理",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "600",
+                                          "content": "启用 QUIC 代理"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "a3BiU",
+                                      "name": "SWDesc 启用 QUIC 代理",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "建议与 KCP 代理二选一开启 (--enable-quic-proxy)"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "gQBh4",
+                                  "name": "Toggle Off",
+                                  "width": 36,
+                                  "height": 20,
+                                  "fill": "$bg-button",
+                                  "cornerRadius": 999,
+                                  "padding": 2,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "Z8PZLQ",
+                                      "name": "Knob",
+                                      "width": 16,
+                                      "height": 16,
+                                      "fill": "#FFFFFF"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "AJE2V",
+                              "name": "Switch Row 禁用 QUIC 入站",
+                              "width": "fill_container",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-recessed",
+                              "cornerRadius": 6,
+                              "padding": [
+                                6,
+                                10
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "fRHLQ",
+                                  "name": "SWL 禁用 QUIC 入站",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "k9YrhW",
+                                      "name": "SWT 禁用 QUIC 入站",
+                                      "gap": 6,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "i55rF0",
+                                          "name": "SWTitle 禁用 QUIC 入站",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "600",
+                                          "content": "禁用 QUIC 入站"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "FoNtG",
+                                      "name": "SWDesc 禁用 QUIC 入站",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "拒绝其他节点向本机发起 QUIC 代理 (--disable-quic-input)"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "JogO9",
+                                  "name": "Toggle Off",
+                                  "width": 36,
+                                  "height": 20,
+                                  "fill": "$bg-button",
+                                  "cornerRadius": 999,
+                                  "padding": 2,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "x3UMD",
+                                      "name": "Knob",
+                                      "width": 16,
+                                      "height": 16,
+                                      "fill": "#FFFFFF"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "eRUDE",
+                      "name": "G2 Selects Row",
+                      "width": "fill_container",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "sTLXc",
+                          "name": "Select 首选传输协议 (--default-protocol)",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 5,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "O6CcI",
+                              "name": "SelLabel 首选传输协议 (--default-protocol)",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "首选传输协议 (--default-protocol)"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "cPWtW",
+                              "name": "SelBox 首选传输协议 (--default-protocol)",
+                              "width": "fill_container",
+                              "height": 34,
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-input",
+                              "cornerRadius": 6,
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "BSMGP",
+                                  "name": "SelVal 首选传输协议 (--default-protocol)",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "auto（自动多协议探测）"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "DyphV",
+                                  "name": "SelArrow 首选传输协议 (--default-protocol)",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "▾"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Q3lkgo",
+                          "name": "Select 数据压缩算法 (--compression)",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 5,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "PDdR1",
+                              "name": "SelLabel 数据压缩算法 (--compression)",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "数据压缩算法 (--compression)"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "tw2MF",
+                              "name": "SelBox 数据压缩算法 (--compression)",
+                              "width": "fill_container",
+                              "height": 34,
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-input",
+                              "cornerRadius": 6,
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "moONa",
+                                  "name": "SelVal 数据压缩算法 (--compression)",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "none（不压缩）"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "lNP6K",
+                                  "name": "SelArrow 数据压缩算法 (--compression)",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "▾"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fSkh4",
+                  "name": "Collapsed Group 3",
+                  "width": "fill_container",
+                  "stroke": "$border-subtle",
+                  "strokeWidth": 1,
+                  "fill": "$bg-panel",
+                  "cornerRadius": 8,
+                  "padding": [
+                    8,
+                    16
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "n8Erb",
+                      "name": "CG Left 3",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "rvK91",
+                          "name": "CG Arrow 3",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "▸"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Tzrpq",
+                          "name": "CG Title 3",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-heading",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "content": "3. NAT 穿透、隐私与加密"
+                        },
+                        {
+                          "type": "text",
+                          "id": "TvFnE",
+                          "name": "CG Sum 3",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-body",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "仅中继/仅 P2P 互斥 · UDP/TCP/对称打洞 · UPnP · IPv6 · aes-gcm"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "GCze4",
+                      "name": "Pill 9 项 · 点击展开",
+                      "stroke": "$border-subtle",
+                      "strokeWidth": 1,
+                      "fill": "$bg-recessed",
+                      "cornerRadius": 999,
+                      "padding": [
+                        3,
+                        9
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bctWs",
+                          "name": "Pill Text 9 项 · 点击展开",
+                          "fill": "$text-secondary",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 10,
+                          "fontWeight": "600",
+                          "content": "9 项 · 点击展开"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "WmrIe",
+                  "name": "Collapsed Group 4",
+                  "width": "fill_container",
+                  "stroke": "$border-subtle",
+                  "strokeWidth": 1,
+                  "fill": "$bg-panel",
+                  "cornerRadius": 8,
+                  "padding": [
+                    8,
+                    16
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "b8g1J7",
+                      "name": "CG Left 4",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "y99a4",
+                          "name": "CG Arrow 4",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "▸"
+                        },
+                        {
+                          "type": "text",
+                          "id": "dgy0B",
+                          "name": "CG Title 4",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-heading",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "content": "4. 虚拟网卡、子网代理与端口转发"
+                        },
+                        {
+                          "type": "text",
+                          "id": "c8kLrH",
+                          "name": "CG Sum 4",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-body",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "no_tun · dev-name · MTU 1380 · 多线程 · smoltcp · 监听器 · 转发 · SOCKS5 · 魔法 DNS"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "QGx8a",
+                      "name": "Pill 11 项 · 点击展开",
+                      "stroke": "$border-subtle",
+                      "strokeWidth": 1,
+                      "fill": "$bg-recessed",
+                      "cornerRadius": 999,
+                      "padding": [
+                        3,
+                        9
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kYuNt",
+                          "name": "Pill Text 11 项 · 点击展开",
+                          "fill": "$text-secondary",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 10,
+                          "fontWeight": "600",
+                          "content": "11 项 · 点击展开"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "CJFAK",
+                  "name": "Collapsed Group 5",
+                  "width": "fill_container",
+                  "stroke": "$border-subtle",
+                  "strokeWidth": 1,
+                  "fill": "$bg-panel",
+                  "cornerRadius": 8,
+                  "padding": [
+                    8,
+                    16
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "sauNI",
+                      "name": "CG Left 5",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ubLw9",
+                          "name": "CG Arrow 5",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "▸"
+                        },
+                        {
+                          "type": "text",
+                          "id": "D5YRcs",
+                          "name": "CG Title 5",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-heading",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "content": "5. 内核路径、日志与工具"
+                        },
+                        {
+                          "type": "text",
+                          "id": "TYnVT",
+                          "name": "CG Sum 5",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-body",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "自定义 easytier-core · 日志级别 warn · 预览 TOML / 脱敏启动参数 · 恢复默认"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v940Pp",
+                      "name": "Pill 工具区 · 点击展开",
+                      "stroke": "$border-subtle",
+                      "strokeWidth": 1,
+                      "fill": "$bg-recessed",
+                      "cornerRadius": 999,
+                      "padding": [
+                        3,
+                        9
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "sZVqg",
+                          "name": "Pill Text 工具区 · 点击展开",
+                          "fill": "$text-secondary",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 10,
+                          "fontWeight": "600",
+                          "content": "工具区 · 点击展开"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tqvmS",
+                  "name": "Floating Unsaved Bar",
+                  "width": "fill_container",
+                  "stroke": "$border-subtle",
+                  "strokeWidth": 1,
+                  "fill": "$bg-popover",
+                  "cornerRadius": 8,
+                  "padding": [
+                    8,
+                    14
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "qXfxG",
+                      "name": "Unsaved Text",
+                      "fill": "$text-secondary",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "有未保存的 EasyTier 配置更改（保存后不影响语音 P2P 的 TUN/加密锁定）"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "acoZZ",
+                      "name": "Unsaved Buttons",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "buTzy",
+                          "name": "Btn Discard",
+                          "stroke": "$border-subtle",
+                          "strokeWidth": 1,
+                          "fill": "$bg-surface",
+                          "cornerRadius": 6,
+                          "padding": [
+                            6,
+                            12
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "SWRZA",
+                              "name": "Btn Discard Text",
+                              "fill": "$text-secondary",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "放弃修改"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "S4oTrp",
+                          "name": "Btn Save",
+                          "stroke": "$status-p2p",
+                          "strokeWidth": 1,
+                          "fill": "$bg-surface",
+                          "cornerRadius": 6,
+                          "padding": [
+                            6,
+                            12
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JQM0m",
+                              "name": "Btn Save Text",
+                              "fill": "$status-p2p",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "600",
+                              "content": "保存配置"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "qO22i",
+                          "name": "Btn Save Restart",
+                          "fill": "$brand-fill",
+                          "cornerRadius": 6,
+                          "padding": [
+                            6,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v9mR1",
+                              "name": "Btn Save Restart Text",
+                              "fill": "#FFFFFF",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "600",
+                              "content": "保存并重启联机"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }

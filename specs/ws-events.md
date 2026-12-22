@@ -36,7 +36,8 @@
 
 | `type` | `payload` 字段 | 说明 |
 | :--- | :--- | :--- |
-| `auth.hello` | `{ accessToken, platform, supportsEasyTierP2p, privacyRelayOnly }` | 首帧认证与能力上报 |
+| `auth.hello` | `{ accessToken, platform, supportsEasyTierP2p, privacyRelayOnly, capabilities? }` | 首帧认证与动态能力上报（`capabilities?: string[]`，如 `["voice.opus", "mesh.easytier", "game.lan"]`；服务端将 `supportsEasyTierP2p == true` 或 `capabilities` 含 `"mesh.easytier"` 统一判定为具备 P2P 能力） |
+| `session.capabilities_update` | `{ capabilities }` | 运行期插件热启停/崩溃时动态更新客户端能力（`capabilities: string[]`）；服务端同步更新 `client.capabilities`、`supportsP2P` 与 `VoiceMemberState`，若在语音频道中则立即执行 `evaluateTransport` 重评估并按需下发 `transport.switch` |
 | `sys.ping` | `{ clientTs }` | 心跳 |
 | `voice.update_state` | `{ channelId, muted?, deafened?, selfSpeaking?, audioTier?, audioBitrateKbps? }` | 更新本地静音/闭麦状态或个人实时发送音质档位与码率（支持局部字段更新，未传入字段保持原值） |
 | `voice.transport_status` | `{ channelId, activeTransport, peerRtts?, relayUsed }` | 上报当前实际传输路径与 RTT（每 5–10s 或变化时） |
@@ -65,7 +66,7 @@
 | `sfu.candidate` | `{ channelId, candidate }` | 服务端下发 Trickle ICE Candidate |
 | `sfu.speakers` | `{ channelId, speakerIds }` | 当前活跃说话人列表（基于 RFC 6464 `ssrc-audio-level`，250ms 节流） |
 | `sfu.error` | `{ channelId, message }` | 内嵌 SFU 协商错误 |
-| `transport.switch` | `{ channelId, targetTransport, reason, rtc?, meshTicket? }` | 通知客户端无缝切换（如 `auto` 从 P2P 切回 SFU，或管理员通过 `PATCH /channels/{channelId}` 修改频道传输策略后触发） |
+| `transport.switch` | `{ channelId, targetTransport, reason, rtc?, meshTicket? }` | 通知客户端无缝切换（如 `auto` 从 P2P 切回 SFU、管理员 `PATCH /channels/{channelId}` 修改策略，或客户端通过 `session.capabilities_update` 在通话中停用/崩溃/重启用 `mesh.easytier` 后触发重评估） |
 | `mesh.ticket_rotated` | `{ channelId, meshTicket, reason }` | 踢人/封禁/过期后下发新密钥并触发重连 |
 | `message.created` | `{ message }` | 新伴随文字消息（含 `pinned` 与 `attachments`） |
 | `message.updated` | `{ message }` | 消息更新（如置顶/取消置顶变更） |

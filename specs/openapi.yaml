@@ -292,9 +292,14 @@ paths:
                 privacyRelayOnly: { type: boolean, default: false }
                 capabilities:
                   type: object
+                  description: 客户端实时能力声明；服务端将 `supportsEasyTierP2p == true` 与 `features` 包含 `"mesh.easytier"` 统一判定为支持 EasyTier P2P。
                   properties:
                     supportsEasyTierP2p: { type: boolean, default: false }
                     platform: { $ref: "#/components/schemas/Platform" }
+                    features:
+                      type: array
+                      items: { type: string }
+                      description: 可选能力标识列表（例如 `["voice.opus", "mesh.easytier", "game.lan"]`）
       responses:
         "200":
           description: Joined voice channel
@@ -1023,6 +1028,10 @@ components:
         p2pEnabled: { type: boolean }
         sfuEnabled: { type: boolean }
         gameLanEnabled: { type: boolean }
+        capabilities:
+          type: array
+          items: { type: string }
+          description: 服务端当前启用的能力列表（例如 `["voice.opus", "mesh.easytier", "game.lan", "storage.presign"]`）
 
     User:
       type: object

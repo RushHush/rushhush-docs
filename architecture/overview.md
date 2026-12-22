@@ -7,7 +7,7 @@
 | **核心定位** | 轻量化、低延迟、零云依赖、全平台一致体验的自托管语音聊天软件 |
 | **双模传输** | **内嵌 Pion WebRTC 音频 SFU（Server 转发）** + **原生 Opus-over-EasyTier 用户态 P2P** |
 | **隐私策略** | 频道级 `auto` / `server` / `p2p` + 用户本地 `privacyRelayOnly`（强制隐藏公网 IP） |
-| **EasyTier 集成与合规** | Server / Desktop 使用独立 Sidecar 进程 `easytier-core`；Mobile 使用动态库（`.so` / `.framework`），隔离满足 LGPL-3.0 |
+| **EasyTier 集成与合规** | Desktop 通过进程外 Sidecar 插件 `rushhush-plugin-easytier`（兼容 Builtin Fallback）隔离管理 `easytier-core`；Server 使用独立 Sidecar `easytier-core`；Mobile 使用动态库（`.so` / `.framework`），全面满足 LGPL-3.0 |
 | **移动端** | **Flutter**（原生 WebRTC + FFI + 后台保活/CallKit） |
 | **服务端部署** | **无 Docker 解压即用发行包**：`rushhush-server` 单文件内置 API / WS 信令 / Pion WebRTC SFU / SQLite / `certmagic` / Web 静态包，Supervisor 仅托管 `easytier-core` 一个子进程 |
 
@@ -20,7 +20,7 @@
 ```mermaid
 flowchart TB
     subgraph Clients["客户端层"]
-        DESK["rushhush-desktop (Tauri v2)\n内置 easytier-core Sidecar\nServer SFU + 原生 Opus P2P"]
+        DESK["rushhush-desktop (纯 Rust iced 0.14)\nPluginHost + rushhush-plugin-easytier Sidecar\nServer SFU + 原生 Opus P2P"]
         MOB["rushhush-mobile (Flutter)\n内置 libeasytier_ffi / EasyTier.framework\nServer SFU + 原生 Opus P2P"]
         WEB["rushhush-web (浏览器 / PWA)\n主力走 Server SFU"]
     end
@@ -74,6 +74,15 @@ stateDiagram-v2
 1. 服务端判断需要从 P2P 切换到 SFU 时，通过 WebSocket 下发 `transport.switch`（附带 `rtc.iceServers` 与模式信息）。
 2. 客户端先建立目标通道（Pion WebRTC SFU），确认音轨收发就绪后，再关闭旧通道（P2P），尽量避免听感断音。
 3. UI 始终展示当前实际连接状态徽标：`P2P 直连 (XXms)` / `EasyTier 中继 (XXms)` / `Server 转发 (XXms)`。
+
+### Desktop 进程外 Sidecar 插件宿主（V1）
+
+详见 [specs/plugin-architecture.md](../specs/plugin-architecture.md)：
+
+- **Zero-ABI 进程隔离**：`rushhush-desktop`（`iced 0.14`）通过 `PluginHost` 经裸 OS IPC（Windows Named Pipe 开启 `first_pipe_instance` + `reject_remote_clients`，Unix UDS 权限 `0600` 并随 drop 自动 unlink，9 字节 Little-Endian 分帧 + 256-bit `RUSHHUSH_PLUGIN_TOKEN` 首帧鉴权，支持可选 `sha256` 二进制校验）托管外置 Sidecar 插件进程。
+- **`rushhush-plugin-easytier` 与双独立会话**：独立可执行文件封装 `easytier-core`，内部以两个互不干扰的 `SidecarManager` 槽位分别托管 `voice`（`--no-tun`）与 `game_lan`（`TUN`），启动 Game LAN 不会中断活跃语音 P2P；缺失外置插件二进制时自动启用 `BuiltinFallback` 兼容旧版随包裸 `easytier-core`。
+- **双向进程清理与管道防死锁**：宿主在 IPC EOF/崩溃时立即清空对应 UI 槽位、标记 `Crashed` 并广播 `CapabilitiesChanged`；插件端持续监听宿主读端 EOF，一旦宿主退出或被强杀立即 `kill/wait` 清理全部子进程（防止孤儿 TUN 网卡或端口残留）；子进程 `stdout`/`stderr` 异步排空至 120 行有界环形缓冲区。
+- **动态能力协商**：Desktop 不再硬编码 `supportsEasyTierP2p: true`，而是从 `PluginHost` 实时推导并在 `GET /api/v1/server/info`、`POST /api/v1/channels/{channelId}/join`、`auth.hello` 以及运行期热更新事件 `session.capabilities_update` 中保持一致；停用或崩溃时服务端自动触发 `evaluateTransport` 并经 `transport.switch` 无缝回退 SFU。
 
 ## 4. 音频参数基线
 
