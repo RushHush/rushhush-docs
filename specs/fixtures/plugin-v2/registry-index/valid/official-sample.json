@@ -22,7 +22,7 @@
         "desktop"
       ],
       "publishedAt": "2026-12-23T12:00:00Z",
-      "sha256": "ce0ce8cb5b361a57edd0303e4ab1824ac6c1afeccd6800ed517996d3510e2e3c",
+      "sha256": "b5072ecf3ec02c10f22b5989fbc8a944a62257b053dd55d6c8fddcb1c1527dcb",
       "size": 1823,
       "summary": "在频道内响应聊天指令",
       "version": "0.1.0"

@@ -718,6 +718,7 @@ def build_package(src: Path, extra: dict[str, bytes] | None = None, drop: tuple[
             zi = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
             zi.filename = name  # ZipInfo() rewrites os.sep; keep adversarial names verbatim
             zi.compress_type = zipfile.ZIP_STORED
+            zi.create_system = 3  # Unix; default differs per OS and would change the bytes
             zi.external_attr = 0o100644 << 16
             zf.writestr(zi, files[name])
     return buf.getvalue()
