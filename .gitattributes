@@ -1,0 +1,4 @@
+# Spec fixtures are hashed/signed byte for byte: never normalize line endings.
+specs/fixtures/** -text
+specs/schemas/*.json text eol=lf
+scripts/*.py text eol=lf

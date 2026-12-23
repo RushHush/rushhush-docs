@@ -22,7 +22,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install PyYAML
-        run: python -m pip install --upgrade pip pyyaml
+        run: python -m pip install --upgrade pip pyyaml jsonschema cryptography
 
       - name: Verify core spec files exist
         run: |
@@ -37,6 +37,13 @@ jobs:
               "design/ui-spec.md",
               "specs/error-codes.md",
               "specs/mesh-ticket.md",
+              "specs/plugin-package-and-registry.md",
+              "specs/schemas/plugin-manifest-v2.schema.json",
+              "specs/schemas/plugin-manifest-v1.schema.json",
+              "specs/schemas/plugin-hashes.schema.json",
+              "specs/schemas/plugin-signature.schema.json",
+              "specs/schemas/plugin-registry-index.schema.json",
+              "scripts/validate_plugin_specs.py",
               "specs/openapi.yaml",
               "specs/storage-and-attachments.md",
               "specs/ws-events.md",
@@ -63,3 +70,6 @@ jobs:
                   raise SystemExit(f"{path}: expected top-level YAML mapping")
               print(f"OK: {path} ({len(data)} top-level keys)")
           EOF
+
+      - name: Validate Plugin V2 schemas, fixtures and Ed25519 test vectors
+        run: python scripts/validate_plugin_specs.py
