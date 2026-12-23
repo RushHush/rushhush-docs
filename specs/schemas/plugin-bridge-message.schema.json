@@ -11,6 +11,7 @@
     "window.setTitle": "core",
     "window.close": "core",
     "voice.getState": "voice.state",
+    "voice.playClip": "voice.state",
     "channel.getCurrent": "channel.read",
     "channel.list": "channel.read",
     "message.list": "message.read",
@@ -86,6 +87,7 @@
             "window.setTitle",
             "window.close",
             "voice.getState",
+            "voice.playClip",
             "channel.getCurrent",
             "channel.list",
             "message.list",
@@ -108,6 +110,7 @@
         { "if": { "properties": { "method": { "const": "window.setTitle" } }, "required": ["method"] }, "then": { "required": ["params"], "properties": { "params": { "$ref": "#/$defs/params.window.setTitle" } } } },
         { "if": { "properties": { "method": { "const": "window.close" } }, "required": ["method"] }, "then": { "properties": { "params": { "$ref": "#/$defs/noParams" } } } },
         { "if": { "properties": { "method": { "const": "voice.getState" } }, "required": ["method"] }, "then": { "properties": { "params": { "$ref": "#/$defs/noParams" } } } },
+        { "if": { "properties": { "method": { "const": "voice.playClip" } }, "required": ["method"] }, "then": { "required": ["params"], "properties": { "params": { "$ref": "#/$defs/params.voice.playClip" } } } },
         { "if": { "properties": { "method": { "const": "channel.getCurrent" } }, "required": ["method"] }, "then": { "properties": { "params": { "$ref": "#/$defs/noParams" } } } },
         { "if": { "properties": { "method": { "const": "channel.list" } }, "required": ["method"] }, "then": { "properties": { "params": { "$ref": "#/$defs/noParams" } } } },
         { "if": { "properties": { "method": { "const": "message.list" } }, "required": ["method"] }, "then": { "properties": { "params": { "$ref": "#/$defs/params.message.list" } } } },
@@ -191,6 +194,40 @@
       ]
     },
 
+    "params.voice.playClip": {
+      "description": "Parameters for optional desktop native short-audio PCM16LE injection (specs/plugin-bridge-sdk.md section 4.3). Host enforces decoded size <= 512 KiB (524288 bytes), duration <= 5000 ms, frame alignment, per-plugin cooldown >= 1500 ms, and explicit user opt-in.",
+      "type": "object",
+      "required": ["pcm16Base64", "sampleRate", "channels"],
+      "additionalProperties": false,
+      "properties": {
+        "pcm16Base64": {
+          "description": "Standard padded Base64 (RFC 4648) encoding of little-endian signed 16-bit PCM (PCM16LE) audio. Host enforces decoded length <= 524288 bytes and frame alignment (bytes % (channels * 2) === 0).",
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 700000,
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$"
+        },
+        "sampleRate": {
+          "description": "Sample rate in Hz; must be 48000.",
+          "const": 48000
+        },
+        "channels": {
+          "description": "Audio channel count: 1 (mono) or 2 (interleaved stereo).",
+          "enum": [1, 2]
+        },
+        "gain": {
+          "description": "Optional per-clip linear gain multiplier in [0, 1]. Multiplied by the user's independent plugin audio gain setting.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "clipId": {
+          "description": "Optional caller-defined identifier for host audit and cooldown diagnostics.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$"
+        }
+      }
+    },
     "params.bridge.cancel": {
       "type": "object",
       "required": ["id"],
@@ -448,6 +485,17 @@
           "pattern": "^[A-Za-z0-9_-]{1,64}$",
           "description": "Optional read-only channel ID for the member's active Game LAN session, or null when unavailable/inactive. Omitted means unknown/inactive."
         }
+      }
+    },
+    "voicePlayClipResult": {
+      "description": "Result of voice.playClip.",
+      "type": "object",
+      "required": ["accepted", "durationMs"],
+      "additionalProperties": false,
+      "properties": {
+        "accepted": { "type": "boolean" },
+        "durationMs": { "type": "integer", "minimum": 0, "maximum": 5000 },
+        "cooldownMs": { "type": "integer", "minimum": 0 }
       }
     },
     "voiceState": {

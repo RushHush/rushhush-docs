@@ -1,0 +1,14 @@
+{
+  "rhb": 1,
+  "type": "request",
+  "id": "req-clip-2",
+  "method": "voice.playClip",
+  "params": {
+    "pcm16Base64": "AAAAAAAA",
+    "sampleRate": 48000,
+    "channels": 2,
+    "gain": 0.75,
+    "clipId": "sfx.airhorn_01-v2"
+  },
+  "timeoutMs": 5000
+}
