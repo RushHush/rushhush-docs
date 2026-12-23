@@ -83,6 +83,10 @@ def _bad_const(name):
     raise SpecError(f"non-finite number {name} is not allowed")
 
 
+def _bad_float(text):
+    raise SpecError(f"floating point number {text} is not allowed in plugin metadata")
+
+
 def strict_loads(data: bytes | str) -> Any:
     """Parse JSON rejecting BOM, duplicate keys and NaN/Infinity."""
     if isinstance(data, bytes):
@@ -95,7 +99,7 @@ def strict_loads(data: bytes | str) -> Any:
     if text.startswith("\ufeff"):
         raise SpecError("UTF-8 BOM is not allowed")
     try:
-        return json.loads(text, object_pairs_hook=_no_dupes, parse_constant=_bad_const)
+        return json.loads(text, object_pairs_hook=_no_dupes, parse_constant=_bad_const, parse_float=_bad_float)
     except json.JSONDecodeError as exc:
         raise SpecError(f"invalid JSON: {exc}") from exc
 
@@ -937,7 +941,7 @@ def check_canonicalization() -> None:
             fail(f"canonicalize({bad!r}) should be rejected")
         except SpecError:
             pass
-    for text in ('{"a":1,"a":2}', "\ufeff{}", '{"x":NaN}'):
+    for text in ('{"a":1,"a":2}', "\ufeff{}", '{"x":NaN}', '{"x":1.0}', '{"x":1e2}'):
         try:
             strict_loads(text)
             fail(f"strict_loads({text!r}) should be rejected")
@@ -1027,6 +1031,8 @@ def check_verifier(schemas: dict) -> None:
     expect("index-id-mismatch", good, "PLUGIN_INDEX_MISMATCH", index_entry=dict(entry, id="community.other"))
     expect("index-perm-mismatch", good, "PLUGIN_INDEX_MISMATCH", index_entry=dict(entry, permissions=["net.http"]))
     v3 = (PACKAGE_DIR / "manifest.json").read_bytes().replace(b'"apiVersion": 2', b'"apiVersion": 3', 1)
+    v2f = (PACKAGE_DIR / "manifest.json").read_bytes().replace(b'"apiVersion": 2', b'"apiVersion": 2.0', 1)
+    expect("float-in-manifest", build_package(PACKAGE_DIR, extra={"manifest.json": v2f}), "PLUGIN_MANIFEST_INVALID")
     expect("api-version-3", build_package(PACKAGE_DIR, extra={"manifest.json": v3}), "PLUGIN_API_VERSION_UNSUPPORTED")
     print("OK: verifier vectors")
 

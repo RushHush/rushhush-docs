@@ -51,7 +51,7 @@ my-plugin-0.1.0.rhplugin
 | :--- | :--- |
 | 条目名 UTF-8；使用 `/` 分隔；相对路径；长度 `1..=240` 字符 | `PLUGIN_PACKAGE_UNSAFE_PATH` |
 | 禁止以 `/` 开头、含 `\`、盘符前缀（`C:`）、`.` / `..` 段、空段（`//`）、控制字符 | `PLUGIN_PACKAGE_UNSAFE_PATH` |
-| 禁止符号链接 / 硬链接条目（`external_attr` 高 16 位 `S_IFLNK`） | `PLUGIN_PACKAGE_UNSAFE_PATH` |
+| 禁止符号链接条目（`external_attr` 高 16 位 `S_IFLNK`） | `PLUGIN_PACKAGE_UNSAFE_PATH` |
 | 禁止重复条目，且条目名按 Unicode `casefold` 后不得冲突（避免大小写不敏感文件系统覆盖） | `PLUGIN_PACKAGE_UNSAFE_PATH` |
 | 仅允许压缩方法 `Stored(0)` 与 `Deflate(8)`；禁止加密条目 | `PLUGIN_PACKAGE_INVALID` |
 | 不是合法 ZIP / 缺少 `manifest.json` 或 `hashes.json` | `PLUGIN_PACKAGE_INVALID` |
@@ -72,7 +72,7 @@ my-plugin-0.1.0.rhplugin
 
 ### 2.4 JSON 文件解析要求
 
-三个 JSON 元数据文件**必须**是无 BOM 的 UTF-8；解析器**必须**拒绝：重复键、`NaN` / `Infinity`、非法 UTF-8、孤立代理项（lone surrogate）。参与签名的文档中**禁止出现浮点数**，整数**必须**位于 `[-(2^53-1), 2^53-1]`（I-JSON）。
+三个 JSON 元数据文件**必须**是无 BOM 的 UTF-8；解析器**必须**拒绝：重复键、`NaN` / `Infinity`、非法 UTF-8、孤立代理项（lone surrogate），以及**任何浮点数字面量**（含 `2.0`、`1e2`；解析阶段即拒绝，返回对应文件的 `*_INVALID` 错误码）；整数**必须**位于 `[-(2^53-1), 2^53-1]`（I-JSON）。
 
 ---
 
@@ -175,7 +175,7 @@ my-plugin-0.1.0.rhplugin
 2. 对象成员按**键的 UTF-16 码元序**升序排序（不是 UTF-8 字节序，也不是 Unicode 码点序；辅助平面字符如 `😀`(`D83D DE00`) 排在 `U+FB01`(`ﬁ`) **之前**）。
 3. 数组保持原顺序。
 4. 字符串转义仅限：`\"` `\\` `\b` `\f` `\n` `\r` `\t`，其余 `U+0000..U+001F` 写成小写 `\u00xx`；`/`、`U+007F` 与所有非 ASCII 字符**原样输出**，不得写成 `\uXXXX`。
-5. 数字仅允许整数（十进制，无前导零、无 `+`、无 `-0`、无指数）；浮点数出现即中止并报 `PLUGIN_SIGNATURE_INVALID`（签名文档）/ `PLUGIN_MANIFEST_INVALID`（清单）。
+5. 数字仅允许整数（十进制，无前导零、无 `+`、无 `-0`、无指数）；浮点数字面量已在 §2.4 严格解析阶段被拒绝，规范化器不会遇到。
 6. `true` / `false` / `null` 小写。
 7. 输入已通过严格解析（§2.4：无重复键）。
 
