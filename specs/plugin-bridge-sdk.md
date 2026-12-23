@@ -214,7 +214,13 @@ default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsa
 | `voice.stateChanged` | `VoiceState` | — | 任一字段变化时推送完整快照（节流 `>= 250ms`） |
 | `voice.speakingChanged` | `{ channelId, speakerIds }` | — | 活跃说话人变化（节流 `250ms`，与 `sfu.speakers` 一致） |
 
-**只读**：Bridge 不提供静音、闭麦、切换传输、音频帧等任何控制或媒体接口。
+**只读**：Bridge 不提供静音、闭麦、切换传输、音频帧或 Game LAN 控制等任何控制或媒体接口。
+
+**Game LAN 可选只读字段**（向后兼容增量，复用 `voice.state` 权限，不新增权限）：`VoiceMember` 可选携带 `gameLanActive`（`boolean`）、`virtualIpv4`（不含 CIDR 后缀的 IPv4 点分十进制字符串或 `null`）、`gameLanChannelId`（频道 ID 字符串或 `null`）。
+
+- 三个字段均为**可选**：缺省/省略（如旧版宿主）语义为「未知或未激活」，插件不得假定其存在。
+- **严格只读**：宿主**禁止**透出 `networkSecret`、`bootstrapPeers`、`MeshTicket` 等凭据；若内部 `virtualIpv4` 含 `/prefix`（如 `MeshTicket` 中的 `"10.144.12.5/24"`），**必须**剥离后缀后再以 `"10.144.12.5"` 形式提供。
+- **`VoiceState` 不重复定义顶层 Game LAN 摘要字段**：当前用户的状态由 `VoiceState.self` 承载，队友状态由 `VoiceState.members[]` 承载；`inVoice: false` 时 `self` 为 `null`、`members` 为 `[]`（`voice.state` 不建模未加入语音时的独立 Game LAN 状态）。
 
 ### 4.4 `channel.read`
 
@@ -287,7 +293,12 @@ interface HostContext {
   locale: string;                                                    // BCP 47，如 "zh-CN"
   theme: { name: "graphite-dark"; variables: Record<string, string> };
 }
-interface VoiceMember { userId: string; displayName: string; muted: boolean; deafened: boolean; serverMuted: boolean; speaking: boolean }
+interface VoiceMember {
+  userId: string; displayName: string; muted: boolean; deafened: boolean; serverMuted: boolean; speaking: boolean;
+  gameLanActive?: boolean;           // 可选只读；缺省视为未知/未激活
+  virtualIpv4?: string | null;       // 可选只读；不含 CIDR 后缀的 IPv4（如 "10.144.12.5"）或 null
+  gameLanChannelId?: string | null;  // 可选只读；Game LAN 所属频道 ID 或 null
+}
 interface VoiceState {
   inVoice: boolean; channelId: string | null;
   activeTransport: "sfu" | "p2p_direct" | "p2p_relayed" | null;
