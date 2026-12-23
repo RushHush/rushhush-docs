@@ -97,8 +97,8 @@ def _bad_float(text):
     raise SpecError(f"floating point number {text} is not allowed in plugin metadata")
 
 
-def strict_loads(data: bytes | str) -> Any:
-    """Parse JSON rejecting BOM, duplicate keys and NaN/Infinity."""
+def strict_loads(data: bytes | str, *, allow_float: bool = False) -> Any:
+    """Parse JSON rejecting BOM, duplicate keys and NaN/Infinity (and floats unless allow_float)."""
     if isinstance(data, bytes):
         try:
             text = data.decode("utf-8")
@@ -109,13 +109,18 @@ def strict_loads(data: bytes | str) -> Any:
     if text.startswith("\ufeff"):
         raise SpecError("UTF-8 BOM is not allowed")
     try:
-        return json.loads(text, object_pairs_hook=_no_dupes, parse_constant=_bad_const, parse_float=_bad_float)
+        return json.loads(
+            text,
+            object_pairs_hook=_no_dupes,
+            parse_constant=_bad_const,
+            parse_float=None if allow_float else _bad_float,
+        )
     except json.JSONDecodeError as exc:
         raise SpecError(f"invalid JSON: {exc}") from exc
 
 
-def load_json(path: Path) -> Any:
-    return strict_loads(path.read_bytes())
+def load_json(path: Path, *, allow_float: bool = False) -> Any:
+    return strict_loads(path.read_bytes(), allow_float=allow_float)
 
 
 def _jcs_string(s: str) -> str:
@@ -886,7 +891,7 @@ def check_fixtures(schemas: dict) -> None:
             for path in sorted((base / kind).glob("*.json")):
                 rel = path.relative_to(ROOT).as_posix()
                 try:
-                    inst = load_json(path)
+                    inst = load_json(path, allow_float=(name == "bridge-message"))
                     errs = schema_errors(name, inst, schemas)
                 except SpecError as exc:
                     if kind == "invalid":
@@ -1123,6 +1128,20 @@ def check_bridge_contract(schemas: dict) -> None:
     for code in sorted(c for c in defined if c.startswith(("PLUGIN_BRIDGE_", "PLUGIN_ROOM_"))):
         if code not in doc:
             fail(f"error-codes.md defines {code}, but plugin-bridge-sdk.md never specifies it")
+    # Exercise response-result $defs (e.g. hostContextResult) so they stay schema-valid.
+    sample_theme = load_json(FIXTURE_DIR / "bridge-message" / "valid" / "event-theme-changed.json")["data"]
+    sample_ctx = {
+        "bridgeVersion": 1,
+        "plugin": {"id": "community.soundboard", "version": "0.1.0", "name": "Soundboard"},
+        "grantedPermissions": ["voice.state", "storage.kv"],
+        "launch": {"source": "roomPlugin", "slot": "StandaloneWindow"},
+        "host": {"app": "rushhush-desktop", "version": "0.2.0", "os": "windows"},
+        "locale": "zh-CN",
+        "theme": sample_theme,
+    }
+    ctx_errs = validate(sample_ctx, bridge["$defs"]["hostContextResult"], bridge)
+    if ctx_errs:
+        fail(f"bridge: sample HostContext failed hostContextResult schema: {ctx_errs[:3]}")
     print(f"OK: bridge contract ({len(methods)} methods, {len(events)} events, {len(exposed)} exposed permissions)")
 
 
@@ -1161,6 +1180,9 @@ def check_openapi_alignment(schemas: dict) -> None:
     oper = rp.get("properties", {}).get("permissions", {}).get("items", {}).get("enum")
     if oper != js["properties"]["permissions"]["items"]["enum"]:
         fail("openapi RoomPlugin.permissions enum differs from the JSON Schema")
+    dep = rp.get("dependentRequired", {}).get("downloadUrl")
+    if set(dep or []) != {"sha256", "size"}:
+        fail("openapi RoomPlugin.dependentRequired.downloadUrl must require ['sha256', 'size']")
     for owner in ("Channel", "CreateChannelRequest", "UpdateChannelRequest"):
         prop = comp.get(owner, {}).get("properties", {}).get("roomPlugins")
         if not prop:

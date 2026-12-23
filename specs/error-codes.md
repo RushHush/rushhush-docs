@@ -112,7 +112,7 @@ WebSocket 错误事件格式：`{ "type": "sys.error", "payload": { "refId": "..
 
 | 错误码 | HTTP / 域 | 说明 |
 | :--- | :---: | :--- |
-| `PLUGIN_ROOM_KIND_FORBIDDEN` | 400 / Server | `POST /channels` / `PATCH /channels/{channelId}` 的 `roomPlugins` 条目 `kind` 缺失或不是 `web-extension`（`sidecar` / `wasm` / `audio-dsp` / 可执行声明），或插件库索引显示该插件不是仅 `desktop` 的 `web-extension`；`details: { index, kind }` |
+| `PLUGIN_ROOM_KIND_FORBIDDEN` | 400 / Server | `POST /channels` / `PATCH /channels/{channelId}` 的 `roomPlugins` 条目 `kind` 缺失或不是 `web-extension`（`sidecar` / `wasm` / `audio-dsp` / 可执行声明），或插件库索引显示该插件不是仅 `desktop` 的 `web-extension`；`details: { index, kind?, field? }` |
 | `PLUGIN_ROOM_PLUGINS_INVALID` | 400 / Server | `roomPlugins` 未通过 Schema、同频道 `id` 重复、超过 8 项、分类频道声明插件，或（插件库缓存有效时）`(id, version)` 不存在 / 已撤回 / `permissions` / `keyId` 与索引不符；`details: { index, field }` |
 | `PLUGIN_ROOM_DECLARATION_MISMATCH` | Client | 已验签的包与 `roomPlugins` 声明不一致（`id` / `version` / `kind` / `platforms` / `permissions` / `keyId`），拒绝打开 |
 

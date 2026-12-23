@@ -43,7 +43,7 @@
           "description": "Optional server-hosted .rhplugin: absolute http(s) URL or an absolute-path reference resolved against the server origin. When absent the client resolves (id, version) in the effective plugin registry (ServerInfo.pluginRegistryUrl or the official registry).",
           "type": "string",
           "maxLength": 1024,
-          "pattern": "^(https?://[^\\s/?#]+[^\\s]*|/(?!/)[^\\s]*)$"
+          "pattern": "^(https?://[^\\s/?#@\\\\\\x00-\\x1F\\x7F]+(?:[/?][^\\s#\\\\\\x00-\\x1F\\x7F]*)?|/(?!/)[^\\s#\\\\\\x00-\\x1F\\x7F]*)$"
         },
         "sha256": {
           "description": "Lowercase hex SHA-256 of the whole .rhplugin file. Required with downloadUrl.",

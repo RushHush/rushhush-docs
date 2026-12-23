@@ -40,10 +40,10 @@
 
 - 每个插件使用独立的自定义协议源，主机名为 `p` + `hex_lower(SHA-256(UTF-8 plugin id))` 的前 32 个字符（下文记作 `<h>`）：
   - macOS / Linux：`rhplugin://<h>/`
-  - Windows（WebView2 将自定义协议映射为 HTTP(S) 主机）：`https://rhplugin.<h>/`
+  - Windows（WebView2 将自定义协议映射为 HTTP(S) 主机；宿主**必须**启用 `use_https_scheme(true)` 以提供 Secure Context）：`https://rhplugin.<h>/`
 - 入口页为 `manifest.ui.entry`（如 `ui/index.html`），宿主以 `<origin>/<ui.entry>` 加载。
 - 自定义协议处理器**只**提供已安装版本 `hashes.json` 中登记的文件：路径按 docs#1 §2.2 规则规范化后精确匹配，不存在 → `404`；**禁止**回退到目录列表或读取安装目录之外的任何文件；`hashes.json`、`signature.json`、`manifest.json` 不对页面提供（返回 `404`）。
-- 每个响应**必须**带：`Content-Security-Policy`（§2.4，仅 HTML 也可，但**应当**对全部响应设置）、`X-Content-Type-Options: nosniff`、`Cross-Origin-Opener-Policy: same-origin`、`Referrer-Policy: no-referrer`、`Cache-Control: no-store`；`Content-Type` 按扩展名白名单（`html` `js` `mjs` `css` `json` `png` `jpg` `jpeg` `gif` `webp` `svg` `ico` `woff` `woff2` `ttf` `otf` `wasm` `mp3` `ogg` `wav` `webm` `mp4` `txt`）映射，白名单外返回 `application/octet-stream`。
+- 每个响应（含 HTML、SVG、JS/Worker 脚本与其余资源）**必须**带：`Content-Security-Policy`（§2.4，防止直接导航到 `.svg` 或启动 Worker 绕过策略）、`X-Content-Type-Options: nosniff`、`Cross-Origin-Opener-Policy: same-origin`、`Referrer-Policy: no-referrer`、`Cache-Control: no-store`；`Content-Type` 按扩展名白名单（`html` `js` `mjs` `css` `json` `png` `jpg` `jpeg` `gif` `webp` `svg` `ico` `woff` `woff2` `ttf` `otf` `wasm` `mp3` `ogg` `wav` `webm` `mp4` `txt`）映射，白名单外返回 `application/octet-stream`。
 
 ### 2.3 传输绑定（平台无关信封 + Desktop 绑定）
 
@@ -265,7 +265,7 @@ default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsa
 
 宿主代发 HTTP 请求，规则如下（违反 → `PLUGIN_BRIDGE_NET_BLOCKED`，除非另注）：
 
-1. 仅 `https://`；`method` ∈ `GET` `HEAD` `POST` `PUT` `PATCH` `DELETE`。
+1. 仅 `https://`；`url` **禁止**包含用户信息（`user:pass@`）、`#` 片段、反斜杠、空白或控制字符；`method` ∈ `GET` `HEAD` `POST` `PUT` `PATCH` `DELETE`。
 2. DNS 解析后**每次连接**都检查目标 IP：拒绝回环、私有（RFC 1918 / ULA）、链路本地、CGNAT、组播、未指定地址（防 SSRF 与 DNS 重绑定）；本地网络访问属于 `sidecar` 专属的 `net.local_loopback`。
 3. 重定向最多 `3` 次，每跳重新执行规则 1–2，且禁止 `https → http` 降级。
 4. 禁止设置的请求头：`Host` `Cookie` `Cookie2` `Origin` `Referer` `Connection` `Content-Length` `Transfer-Encoding` `TE` `Upgrade` `Expect` `Keep-Alive` `Proxy-*` `Sec-*`；宿主固定 `User-Agent: RushHushPlugin/<id>@<version>`；**绝不**附带 RushHush 访问令牌、Cookie 或客户端证书。
@@ -353,6 +353,8 @@ declare class RushHushBridgeError extends Error {
 
 declare const RushHushPluginBridge: RushHushPluginBridge;
 ```
+
+辅助函数与 `call()` 的精确映射：`storage.get(key)` 调用 `call("storage.get", { key })` 并解包 `.value`；`storage.keys(prefix)` 调用 `call("storage.keys", prefix === undefined ? {} : { prefix })` 并解包 `.keys`；`storage.set(key, value)`、`storage.delete(key)`、`ui.toast(message, level)`、`window.setTitle(title)`、`window.close()`、`ui.updateSlot(p)` 将参数封装为 §4 对象调用并在收到 `{}` 后返回 `void`；其余辅助函数直接透传 `call()` 的对象参数与结果。
 
 示例：
 
@@ -468,7 +470,7 @@ button.primary { background: var(--rh-brand-h); color: var(--rh-text-primary); b
 | `version` | ✅ | **精确** SemVer（不接受范围）；客户端不自动升级 / 降级房间插件 |
 | `permissions` | | 已签名清单 `permissions` 的预览副本，枚举仅限 Bridge 可暴露的 7 项（无 `ipc.control` / `net.local_loopback`）；与已签名清单集合不一致 → `PLUGIN_ROOM_DECLARATION_MISMATCH` |
 | `keyId` | | 签名公钥固定（pin）：包签名 `keyId` 必须等于该值，否则 `PLUGIN_ROOM_DECLARATION_MISMATCH` |
-| `downloadUrl` | | 服务端托管的 `.rhplugin`：绝对 `http(s)` URL 或以 `/` 开头、相对**服务端源**解析的路径；`http://` 仅在 docs#1 §6.3 插件库 URL 例外条件下允许。省略时客户端在**生效插件库**（`ServerInfo.pluginRegistryUrl`，为空则官方插件库）中按 `(id, version)` 查找条目 |
+| `downloadUrl` | | 服务端托管的 `.rhplugin`：绝对 `http(s)` URL 或以 `/` 开头、相对**服务端源**解析的路径（均**禁止**用户信息 `user:pass@`、`#` 片段、反斜杠、空白与控制字符）；`http://` 仅在 docs#1 §6.3 插件库 URL 例外条件下允许。省略时客户端在**生效插件库**（`ServerInfo.pluginRegistryUrl`，为空则官方插件库）中按 `(id, version)` 查找条目 |
 | `sha256` / `size` | `downloadUrl` 时必需 | 整个 `.rhplugin` 文件的小写十六进制 SHA-256 与字节数（先于解析比对，失败 → `PLUGIN_HASH_MISMATCH`） |
 | `note` | | 管理员备注（`<= 200`），**不可信**：只按纯文本显示并标注「来自服务器管理员」 |
 
@@ -478,7 +480,7 @@ button.primary { background: var(--rh-brand-h); color: var(--rh-text-primary); b
 
 | # | 规则 | 失败响应 |
 | :-: | :--- | :--- |
-| 1 | 任一条目 `kind` 缺失或不是 `web-extension`（如 `sidecar` / `wasm` / `audio-dsp`），或带有 `entrypoint` / `entrypoints` 等可执行声明字段（优先于规则 2 判定） | `400 PLUGIN_ROOM_KIND_FORBIDDEN`（`details: { index, kind }`） |
+| 1 | 任一条目 `kind` 缺失或不是 `web-extension`（如 `sidecar` / `wasm` / `audio-dsp`），或带有 `entrypoint` / `entrypoints` 等可执行声明字段（优先于规则 2 判定） | `400 PLUGIN_ROOM_KIND_FORBIDDEN`（`details: { index, kind?, field? }`） |
 | 2 | 条目未通过 Schema（字段类型、`id` / `version` 格式、未知字段、`downloadUrl` 缺 `sha256` / `size`、非法权限等） | `400 PLUGIN_ROOM_PLUGINS_INVALID`（`details: { index, field }`） |
 | 3 | 同一频道内 `id` 重复，或条目数 `> 8` | `400 PLUGIN_ROOM_PLUGINS_INVALID` |
 | 4 | 频道 `kind` 为 `category` 且 `roomPlugins` 非空 | `400 PLUGIN_ROOM_PLUGINS_INVALID` |
@@ -587,7 +589,8 @@ sequenceDiagram
 
 | 触发条件 | 是否重新弹窗 | 说明 |
 | :--- | :---: | :--- |
-| 无信任记录（首次打开，或在另一服务器上打开同一插件） | ✅ | 信任按服务端源隔离 |
+| 无信任记录（首次打开，或在另一服务器上打开同一插件） | ✅ | 信任按 `(serverOrigin, pluginId)` 隔离 |
+| 同一服务器另一频道的同插件，且权限 / 签名 / 来源均未变化 | ❌ | 复用该服务器上的信任记录（频道上下文仍切换至当前声明频道） |
 | **权限升级**：新版本已签名清单的权限 ⊄ 已批准集合 | ✅ | 高亮新增权限 |
 | 权限减少或不变的版本更新 | ❌ | 静默更新记录（授权集合随之缩小） |
 | **签名公钥变化**：签名 `keyId` ≠ 记录 `keyId`（含密钥轮换） | ✅ | 显示新旧签名者 |

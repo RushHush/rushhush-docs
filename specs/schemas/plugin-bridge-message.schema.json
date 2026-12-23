@@ -263,7 +263,7 @@
       "required": ["url"],
       "additionalProperties": false,
       "properties": {
-        "url": { "type": "string", "maxLength": 2048, "pattern": "^https://[^\\s/?#]+[^\\s]*$" },
+        "url": { "type": "string", "maxLength": 2048, "pattern": "^https://[^\\s/?#@\\\\\\x00-\\x1F\\x7F]+(?:[/?][^\\s#\\\\\\x00-\\x1F\\x7F]*)?$" },
         "method": { "enum": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"], "default": "GET" },
         "headers": {
           "type": "object",

@@ -1171,8 +1171,8 @@ components:
         downloadUrl:
           type: string
           maxLength: 1024
-          pattern: '^(https?://[^\s/?#]+[^\s]*|/(?!/)[^\s]*)$'
-          description: 可选服务端托管 `.rhplugin`：绝对 `http(s)` URL 或以 `/` 开头、相对服务端源解析的路径；省略时在生效插件库中按 `(id, version)` 解析
+          pattern: '^(https?://[^\s/?#@\\\x00-\x1F\x7F]+(?:[/?][^\s#\\\x00-\x1F\x7F]*)?|/(?!/)[^\s#\\\x00-\x1F\x7F]*)$'
+          description: 可选服务端托管 `.rhplugin`：绝对 `http(s)` URL 或以 `/` 开头、相对服务端源解析的路径（禁止用户信息、`#` 片段、反斜杠与控制字符）；省略时在生效插件库中按 `(id, version)` 解析
         sha256:
           type: string
           pattern: '^[0-9a-f]{64}$'
