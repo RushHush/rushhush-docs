@@ -40,6 +40,7 @@
 - [specs/storage-and-attachments.md](./specs/storage-and-attachments.md) — 多后端对象存储（`local` / `aliyun_oss` / `s3`）、预签名直传/代理上传、缩略图与孤儿附件清理规范
 - [specs/plugin-architecture.md](./specs/plugin-architecture.md) — V1 插件化架构定稿与 V2 路线图（OS IPC 安全加固、9B 分帧、双向 EOF 清理、120 行日志环形缓冲、双会话 EasyTier、`mesh.config.*` RPC 与能力协商）
 - [specs/plugin-v2-server-desktop.md](./specs/plugin-v2-server-desktop.md) — **[Draft · 优先]** V2 插件化架构（Server & Desktop 优先实施版：`wasmtime`/`wazero`、独立 `wry` 自定义 UI 窗口、`.rhplugin` + `Ed25519`、`roomPlugins`）
+- [specs/plugin-package-and-registry.md](./specs/plugin-package-and-registry.md) — **[Frozen · Phase 2A]** `.rhplugin` 包格式、`manifest.json` v2 / `hashes.json` / `signature.json` / `index.json` JSON Schema（[`specs/schemas/`](./specs/schemas/)）、`Ed25519` 规范化签名与验证流程、V1 兼容映射、官方插件库 `rushhush-plugins` 目录与发布校验
 - [specs/plugin-v2-cross-platform-draft.md](./specs/plugin-v2-cross-platform-draft.md) — **[Draft · 长期]** V2 全平台（含 Web 与移动端）插件架构长期草案
 - [specs/error-codes.md](./specs/error-codes.md) — REST / WS / 客户端传输层统一错误码表
 
@@ -66,12 +67,16 @@
 
 ## 本地校验与 CI / Release
 
+- **本地校验插件 V2 契约**（JSON Schema、样例、Ed25519 测试向量；仅需 Python 标准库，安装 `jsonschema` / `cryptography` 后自动交叉校验）：
+  ```bash
+  python scripts/validate_plugin_specs.py
+  ```
 - **本地校验 OpenAPI 3.1 语法**：
   ```bash
   python -c "import yaml; d = yaml.safe_load(open('specs/openapi.yaml', encoding='utf-8')); print(d['openapi'], 'paths:', len(d['paths']))"
   ```
 - **GitHub Actions 工作流**：
-  - `.github/workflows/ci.yml`：自动校验文档与 `specs/openapi.yaml` 语法完整性。
+  - `.github/workflows/ci.yml`：自动校验文档、`specs/openapi.yaml` 语法完整性，以及插件 V2 Schema / 样例 / 签名测试向量。
   - `.github/workflows/release.yml`：推送 `v*` 标签时打包文档归档并发布 GitHub Release。
 
 ## 许可证说明

@@ -40,6 +40,7 @@ This repository is the **Single Source of Truth** for architecture design, cross
 - [specs/storage-and-attachments.md](./specs/storage-and-attachments.md) — Multi-backend object storage (`local` / `aliyun_oss` / `s3`), presigned direct/proxy uploads, thumbnails, and orphan cleanup
 - [specs/plugin-architecture.md](./specs/plugin-architecture.md) — V1 plugin architecture spec & V2 roadmap (hardened OS IPC, 9-byte framing, bidirectional EOF cleanup, 120-line log ring buffer, dual-session EasyTier, `mesh.config.*` RPCs, and capability negotiation)
 - [specs/plugin-v2-server-desktop.md](./specs/plugin-v2-server-desktop.md) — **[Draft · Priority]** V2 plugin architecture focused on Server & Desktop (`wasmtime`/`wazero`, standalone `wry` custom UI window, `.rhplugin` + `Ed25519`, `roomPlugins`)
+- [specs/plugin-package-and-registry.md](./specs/plugin-package-and-registry.md) — **[Frozen · Phase 2A]** `.rhplugin` package format, `manifest.json` v2 / `hashes.json` / `signature.json` / `index.json` JSON Schemas ([`specs/schemas/`](./specs/schemas/)), canonical-JSON `Ed25519` signing and verification flow, V1 compatibility mapping, and the official `rushhush-plugins` registry layout and publish checks
 - [specs/plugin-v2-cross-platform-draft.md](./specs/plugin-v2-cross-platform-draft.md) — **[Draft · Long-Term]** Full cross-platform (including Web & Mobile) V2 plugin architecture draft
 - [specs/error-codes.md](./specs/error-codes.md) — Unified error code table for REST / WS / transport layers
 
@@ -66,12 +67,16 @@ This repository is the **Single Source of Truth** for architecture design, cross
 
 ## Local Validation & CI / Release
 
+- **Validate the Plugin V2 contract locally** (JSON Schemas, fixtures, Ed25519 test vectors; stdlib only, cross-checked automatically when `jsonschema` / `cryptography` are installed):
+  ```bash
+  python scripts/validate_plugin_specs.py
+  ```
 - **Validate OpenAPI 3.1 YAML locally**:
   ```bash
   python -c "import yaml; d = yaml.safe_load(open('specs/openapi.yaml', encoding='utf-8')); print(d['openapi'], 'paths:', len(d['paths']))"
   ```
 - **GitHub Actions workflows**:
-  - `.github/workflows/ci.yml` — Validates documentation and `specs/openapi.yaml`.
+  - `.github/workflows/ci.yml` — Validates documentation, `specs/openapi.yaml`, and the Plugin V2 schemas / fixtures / signature test vectors.
   - `.github/workflows/release.yml` — Packages documentation archive and publishes GitHub Releases on `v*` tags.
 
 ## Licenses

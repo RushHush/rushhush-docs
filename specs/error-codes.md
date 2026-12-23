@@ -62,3 +62,44 @@ WebSocket 错误事件格式：`{ "type": "sys.error", "payload": { "refId": "..
 | `P2P_PROBE_TIMEOUT` | Client | EasyTier 打洞探测超时（`auto` 模式下会自动回退 SFU） |
 | `P2P_SIDECAR_EXITED` | Client | 本地 `easytier-core` Sidecar 异常退出 |
 | `AUDIO_DEVICE_ERROR` | Client | 麦克风或扬声器设备不可用/权限被拒绝 |
+
+## 插件包、签名与插件库错误（Plugin V2）
+
+> 规范性语义见 [`plugin-package-and-registry.md`](./plugin-package-and-registry.md) §4.5 / §8。**域**列：`Client` 为 Desktop 本地诊断（不经 HTTP）；`Server` 为 `rushhush-server` 同步/托管插件时的内部或管理接口错误，对外 REST 使用表中 HTTP 状态；两者出现场景相同时语义一致。
+
+### 包结构与清单
+
+| 错误码 | HTTP / 域 | 说明 |
+| :--- | :---: | :--- |
+| `PLUGIN_PACKAGE_INVALID` | 400 / Client | `.rhplugin` 不是合法 ZIP、缺少 `manifest.json` / `hashes.json`、含加密条目或不支持的压缩方法 |
+| `PLUGIN_PACKAGE_UNSAFE_PATH` | 400 / Client | 条目路径非法（`..`、绝对路径、`\`、盘符、符号链接、重复或大小写冲突条目，Zip Slip） |
+| `PLUGIN_PACKAGE_TOO_LARGE` | 413 / Client | 包体积、条目数、解压后总大小或压缩比超过限制（128 MiB / 4096 / 256 MiB / 100:1） |
+| `PLUGIN_MANIFEST_INVALID` | 400 / Client | `manifest.json` 未通过 Schema、`kind` 条件约束或入口文件未登记于 `hashes.json` |
+| `PLUGIN_API_VERSION_UNSUPPORTED` | 400 / Client | 清单 `apiVersion` 不是宿主支持的 `1` / `2` |
+| `PLUGIN_HASHES_INVALID` | 400 / Client | `hashes.json` 未通过 Schema |
+| `PLUGIN_FILE_SET_MISMATCH` | 400 / Client | 归档文件集合与 `hashes.json` 登记集合不一致（多出或缺失） |
+| `PLUGIN_HASH_MISMATCH` | 400 / Client | 文件或整包 SHA-256 / 大小与 `hashes.json` 或 `index.json` 不符 |
+| `PLUGIN_PLATFORM_UNSUPPORTED` | 409 / Client | 当前宿主端 / 操作系统 / 架构不在清单 `platforms` / `entrypoints` 之内 |
+| `PLUGIN_VERSION_INCOMPATIBLE` | 409 / Client | 宿主版本低于 `minDesktopVersion` / `minServerVersion` |
+
+### 签名与信任
+
+| 错误码 | HTTP / 域 | 说明 |
+| :--- | :---: | :--- |
+| `PLUGIN_SIGNATURE_MISSING` | 403 / Client | 缺少 `signature.json`（仅开发者模式可放行） |
+| `PLUGIN_SIGNATURE_INVALID` | 403 / Client | 签名文件格式非法、`keyId` 与 `publicKey` 不符，或 Ed25519 严格验签失败（含可延展签名） |
+| `PLUGIN_SIGNATURE_UNTRUSTED_KEY` | 403 / Client | 签名公钥不在受信列表（官方内置 / 用户已确认的自定义源公钥）；开发者模式可放行但持续显示风险徽标 |
+| `PLUGIN_SIGNATURE_KEY_REVOKED` | 403 / Client | 签名公钥已被吊销；**开发者模式也不放行** |
+| `PLUGIN_TRUST_DENIED` | Client | 用户拒绝信任服务端下发的自定义插件库公钥 / 拒绝 `roomPlugins` 信任确认 |
+| `PLUGIN_INDEX_MISMATCH` | 409 / Client | 已验签的包清单 / 签名与 `index.json` 条目（`id` / `version` / `kind` / `platforms` / `permissions` / `keyId`）不一致 |
+
+### 插件库与下载
+
+| 错误码 | HTTP / 域 | 说明 |
+| :--- | :---: | :--- |
+| `PLUGIN_REGISTRY_URL_INVALID` | 400 / Client | 插件库 URL 非法（非 `https://`，且不满足 `localhost` / 私有 IP / 开发者模式例外） |
+| `PLUGIN_REGISTRY_UNAVAILABLE` | 502 / Client | 插件库不可达、超时或返回非 2xx（沿用最近缓存并标记可能过期） |
+| `PLUGIN_REGISTRY_INDEX_INVALID` | 502 / Client | `index.json` 未通过 Schema / 语义规则（重复 `(id, version)`、`updatedAt` 回退等），不得覆盖上次有效缓存 |
+| `PLUGIN_REGISTRY_SCHEMA_UNSUPPORTED` | 502 / Client | `index.json` 的 `schemaVersion` 宿主不支持 |
+| `PLUGIN_NOT_FOUND` | 404 / Client | 插件库中不存在所请求的 `id` / `version`，或已 `yanked` 且无可用候选 |
+| `PLUGIN_DOWNLOAD_FAILED` | 502 / Client | `.rhplugin` 下载失败（非 2xx、连接中断、超限或重定向降级） |

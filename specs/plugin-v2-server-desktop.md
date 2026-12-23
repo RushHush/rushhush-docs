@@ -1,6 +1,6 @@
 # RushHush 插件化架构规范（V2 · Server & Desktop 优先实施版）
 
-> **状态：`Draft`（Server & Desktop 优先实施版）** — 本文档聚焦 **服务端（`rushhush-server`）** 与 **桌面端（`rushhush-desktop`）** 的近期落地设计；Web 客户端与移动客户端插件运行时延后实施，完整六端长期愿景见 [`plugin-v2-cross-platform-draft.md`](./plugin-v2-cross-platform-draft.md)。本文档不替代已定稿的 V1 规范 [`plugin-architecture.md`](./plugin-architecture.md)。
+> **状态：`Draft`（Server & Desktop 优先实施版）** — 本文档聚焦 **服务端（`rushhush-server`）** 与 **桌面端（`rushhush-desktop`）** 的近期落地设计；Web 客户端与移动客户端插件运行时延后实施，完整六端长期愿景见 [`plugin-v2-cross-platform-draft.md`](./plugin-v2-cross-platform-draft.md)；`.rhplugin` 包格式、`index.json` Schema 与 `Ed25519` 签名验证的**冻结契约**见 [`plugin-package-and-registry.md`](./plugin-package-and-registry.md)。本文档不替代已定稿的 V1 规范 [`plugin-architecture.md`](./plugin-architecture.md)。
 
 ---
 
@@ -88,7 +88,7 @@ flowchart TB
 
 ### 3.3 `apiVersion: 2` `manifest.json` 示例
 
-> 完全向后兼容 V1：`apiVersion: 1` 的清单默认视为 `kind: "sidecar"`、`platforms: ["desktop"]`，现有 `rushhush.easytier` 无需立即重写。
+> 完全向后兼容 V1：`apiVersion: 1` 的清单默认视为 `kind: "sidecar"`、`platforms: ["desktop"]`，现有 `rushhush.easytier` 无需立即重写（映射规则见 [`plugin-package-and-registry.md`](./plugin-package-and-registry.md) §5）。以下示例均由 [`plugin-manifest-v2.schema.json`](./schemas/plugin-manifest-v2.schema.json) 约束，并有对应校验样例位于 [`fixtures/plugin-v2/manifest-v2/valid/`](./fixtures/plugin-v2/manifest-v2/valid/)。
 
 #### 示例 1：`wasm`（Server + Desktop 通用逻辑插件）
 
@@ -193,7 +193,7 @@ flowchart TB
   - 索引缓存按插件库 URL / 实例隔离，切换服务器后自动刷新列表而不串缓存；
   - 远端自定义插件库强制要求 **`https://`**（仅 `localhost` / 局域网私有 IP 或开启「开发者模式」时允许 `http://`）；
   - 服务端下发了非官方 `pluginTrustedKeys` 时，客户端**首次使用前必须弹出用户确认框**，绝不静默添加受信任公钥。
-- **`index.json` 索引示例**：
+- **`index.json` 索引契约**（完整字段、语义规则与官方库发布流程见 [`plugin-package-and-registry.md`](./plugin-package-and-registry.md) §6–§7，机器可读 Schema 为 [`schemas/plugin-registry-index.schema.json`](./schemas/plugin-registry-index.schema.json)）：
   ```json
   {
     "schemaVersion": 1,
@@ -208,31 +208,39 @@ flowchart TB
         "kind": "web-extension",
         "platforms": ["desktop"],
         "summary": "自定义快捷音效板面板",
-        "downloadUrl": "https://example.com/plugins/community.soundboard-0.1.0.rhplugin",
-        "sha256": "<64-hex-sha256>",
+        "downloadUrl": "https://rushhush.github.io/rushhush-plugins/plugins/community.soundboard/0.1.0/community.soundboard-0.1.0.rhplugin",
+        "sha256": "<64-hex-sha256 of the whole .rhplugin>",
+        "size": 48213,
+        "keyId": "sha256:<64-hex fingerprint of the signing public key>",
         "minDesktopVersion": "0.2.0",
         "minServerVersion": "0.2.0"
       }
     ]
   }
   ```
+  - `sha256` / `size` 针对**整个 `.rhplugin` 文件**，在解析归档之前先比对；`downloadUrl` 可为绝对 `http(s)` URL 或相对 `index.json` 的引用；`(id, version)` 唯一；`keyId` 供安装前预判是否受信。
+  - 官方库 `rushhush-plugins` 的目录结构与发布校验（Schema → 验签 → 不可变性 → 索引一致性 → 权限审阅）见规范 §7。
 
 ### 5.2 `.rhplugin` 打包格式与 Ed25519 签名信任链
 
-- **统一打包格式**：`.rhplugin`（标准 zip 归档）：
+> **冻结契约**：本节为概要，规范性细节（ZIP 安全规则、`manifest.json` v2 Schema、规范化 JSON、签名输入、验证流程与错误码）以 [`plugin-package-and-registry.md`](./plugin-package-and-registry.md) 与 [`schemas/`](./schemas/) 为准。
+
+- **统一打包格式**：`.rhplugin`（标准 zip 归档，无加密，`Stored` / `Deflate`）：
   ```text
   my-plugin.rhplugin
-  ├── manifest.json       # 元数据、apiVersion、kind、platforms、ui、permissions
-  ├── hashes.json         # 包内各文件 SHA-256 摘要
-  ├── signature.json      # Ed25519 公钥指纹与对 manifest+hashes 的签名
+  ├── manifest.json       # 元数据、apiVersion、kind、platforms、ui、permissions、capabilities、fallback
+  ├── hashes.json         # 除 hashes.json / signature.json 外全部文件的 SHA-256 + 大小
+  ├── signature.json      # Ed25519 keyId / publicKey / signedAt / signature
   ├── plugin.wasm         # (kind=wasm)
   └── ui/index.html       # (kind=web-extension)
   ```
-- **校验策略**：
-  - 安装/加载时校验包内文件级 **SHA-256 摘要** 与 **`Ed25519` 清单签名**（匹配官方内置公钥或用户已确认信任的自定义源公钥）。
+- **签名**：`Ed25519(message)`，`message = "RushHush-Plugin-Signature-v1\n" ‖ JCS({hashes, keyId, manifest, signedAt})`；`JCS` 为 RFC 8785 规范化 JSON 的整数子集（键按 UTF-16 码元序、无空白、仅整数）；`keyId = "sha256:" + hex(SHA-256(32 字节公钥))`。
+- **校验策略（安装/加载）**：整包 SHA-256（来自插件库时）→ ZIP 安全检查 → 清单 / `hashes.json` / `signature.json` Schema → 吊销与受信公钥检查（官方内置公钥或用户已确认的自定义源公钥）→ **严格** Ed25519 验签（拒绝 `S ≥ L`）→ 文件集合与逐文件 SHA-256 → 平台 / 版本 / 索引一致性。任一步失败即拒绝，且不落盘、不执行。
+- **错误码**：`PLUGIN_PACKAGE_*`、`PLUGIN_MANIFEST_INVALID`、`PLUGIN_HASH*`、`PLUGIN_SIGNATURE_*`、`PLUGIN_REGISTRY_*` 等，见 [`error-codes.md`](./error-codes.md)。
 - **开发者模式**：
-  - 默认拒绝未签名或验签失败的插件；
-  - 桌面端「设置 → 插件管理」提供显式 **「开发者模式」** 开关，开启后允许加载本地未签名插件，并在插件卡片上持续显示醒目风险徽标。
+  - 默认拒绝未签名、验签失败或公钥未受信的插件；
+  - 桌面端「设置 → 插件管理」提供显式 **「开发者模式」** 开关，开启后仅放宽 **未签名**（`signatureStatus = unsigned`）与 **公钥未受信但签名有效**（`untrusted`），并在插件卡片上持续显示醒目风险徽标；**签名无效、摘要不符、公钥已吊销、ZIP 不安全**在开发者模式下仍然拒绝。
+- **V1 兼容**：`apiVersion: 1` 目录式 `sidecar` 清单无需修改，按规范 §5 归一化为 V2 视图；目录式 V1 插件不走 `.rhplugin` 签名链路。
 
 ---
 
