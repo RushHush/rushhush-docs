@@ -433,11 +433,25 @@
         "muted": { "type": "boolean" },
         "deafened": { "type": "boolean" },
         "serverMuted": { "type": "boolean" },
-        "speaking": { "type": "boolean" }
+        "speaking": { "type": "boolean" },
+        "gameLanActive": {
+          "type": "boolean",
+          "description": "Optional read-only indicator of whether this member has an active Game LAN session. Omitted means unknown/inactive."
+        },
+        "virtualIpv4": {
+          "type": ["string", "null"],
+          "pattern": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$",
+          "description": "Optional read-only CIDR-less dotted-quad IPv4 virtual address assigned to this member in Game LAN (e.g. \"10.144.12.5\"), or null when unavailable/inactive. Omitted means unknown/inactive."
+        },
+        "gameLanChannelId": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "description": "Optional read-only channel ID for the member's active Game LAN session, or null when unavailable/inactive. Omitted means unknown/inactive."
+        }
       }
     },
     "voiceState": {
-      "description": "Result of voice.getState and data of voice.stateChanged.",
+      "description": "Result of voice.getState and data of voice.stateChanged. Per-member optional read-only Game LAN fields live on self and members[].",
       "type": "object",
       "required": ["inVoice", "channelId", "activeTransport", "self", "members"],
       "additionalProperties": false,
