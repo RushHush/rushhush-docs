@@ -230,7 +230,7 @@ signature = Ed25519.Sign(privateKey, message)
 
 1. 构建载荷，计算 `hashes.json`（不含自身与 `signature.json`）。
 2. 构造 `signingDocument` 与 `message`（§4.4），用离线私钥签名，写出 `signature.json`。
-3. ZIP 打包：条目按名称排序、固定修改时间（建议 `1980-01-01 00:00:00`）、`external_attr` 固定普通文件权限，以获得**可复现构建**。
+3. ZIP 打包：条目按名称排序、固定修改时间（建议 `1980-01-01 00:00:00`）、固定 `create_system = 3`（Unix；否则 Python `zipfile` 在 Windows 与 Linux 上产出的字节不同）、固定 `external_attr`（普通文件 `0o100644 << 16`）、使用 `Stored` 压缩，以获得**可复现构建**（索引中的整包 `sha256` 依赖字节一致）。
 4. 自检：用 §4.5 参考验证器对生成的 `.rhplugin` 回读验证。
 
 ---
