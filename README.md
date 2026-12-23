@@ -39,6 +39,8 @@
 - [specs/mesh-ticket.md](./specs/mesh-ticket.md) — EasyTier 动态组网票据（`MeshTicket`）、密钥轮换与原生 Opus-over-EasyTier 帧规范
 - [specs/storage-and-attachments.md](./specs/storage-and-attachments.md) — 多后端对象存储（`local` / `aliyun_oss` / `s3`）、预签名直传/代理上传、缩略图与孤儿附件清理规范
 - [specs/plugin-architecture.md](./specs/plugin-architecture.md) — V1 插件化架构定稿与 V2 路线图（OS IPC 安全加固、9B 分帧、双向 EOF 清理、120 行日志环形缓冲、双会话 EasyTier、`mesh.config.*` RPC 与能力协商）
+- [specs/plugin-v2-server-desktop.md](./specs/plugin-v2-server-desktop.md) — **[Draft · 优先]** V2 插件化架构（Server & Desktop 优先实施版：`wasmtime`/`wazero`、独立 `wry` 自定义 UI 窗口、`.rhplugin` + `Ed25519`、`roomPlugins`）
+- [specs/plugin-v2-cross-platform-draft.md](./specs/plugin-v2-cross-platform-draft.md) — **[Draft · 长期]** V2 全平台（含 Web 与移动端）插件架构长期草案
 - [specs/error-codes.md](./specs/error-codes.md) — REST / WS / 客户端传输层统一错误码表
 
 ### 部署与合规（`deploy/`）

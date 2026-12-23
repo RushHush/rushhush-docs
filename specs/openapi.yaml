@@ -1032,6 +1032,13 @@ components:
           type: array
           items: { type: string }
           description: 服务端当前启用的能力列表（例如 `["voice.opus", "mesh.easytier", "game.lan", "storage.presign"]`）
+        pluginRegistryUrl:
+          type: string
+          description: 服务端指定的插件库索引地址（留空时客户端默认使用官方插件库 `https://rushhush.github.io/rushhush-plugins/index.json`）
+        pluginTrustedKeys:
+          type: array
+          items: { type: string }
+          description: 服务端声明的自定义插件库 Ed25519 公钥列表（非官方公钥客户端首次使用前须弹窗确认）
 
     User:
       type: object
@@ -1244,6 +1251,13 @@ components:
         extraBootstrapPeers:
           type: array
           items: { type: string }
+        pluginRegistryUrl:
+          type: string
+          description: 自定义插件库索引 URL（留空表示使用默认官方插件库）
+        pluginTrustedKeys:
+          type: array
+          items: { type: string }
+          description: 自定义插件库对应的 Ed25519 公钥列表
 
     Invite:
       type: object

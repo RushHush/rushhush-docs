@@ -39,6 +39,8 @@ This repository is the **Single Source of Truth** for architecture design, cross
 - [specs/mesh-ticket.md](./specs/mesh-ticket.md) — EasyTier dynamic `MeshTicket`, secret rotation, and native Opus-over-EasyTier framing
 - [specs/storage-and-attachments.md](./specs/storage-and-attachments.md) — Multi-backend object storage (`local` / `aliyun_oss` / `s3`), presigned direct/proxy uploads, thumbnails, and orphan cleanup
 - [specs/plugin-architecture.md](./specs/plugin-architecture.md) — V1 plugin architecture spec & V2 roadmap (hardened OS IPC, 9-byte framing, bidirectional EOF cleanup, 120-line log ring buffer, dual-session EasyTier, `mesh.config.*` RPCs, and capability negotiation)
+- [specs/plugin-v2-server-desktop.md](./specs/plugin-v2-server-desktop.md) — **[Draft · Priority]** V2 plugin architecture focused on Server & Desktop (`wasmtime`/`wazero`, standalone `wry` custom UI window, `.rhplugin` + `Ed25519`, `roomPlugins`)
+- [specs/plugin-v2-cross-platform-draft.md](./specs/plugin-v2-cross-platform-draft.md) — **[Draft · Long-Term]** Full cross-platform (including Web & Mobile) V2 plugin architecture draft
 - [specs/error-codes.md](./specs/error-codes.md) — Unified error code table for REST / WS / transport layers
 
 ### Deployment & Compliance (`deploy/`)

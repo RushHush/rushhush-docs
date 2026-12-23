@@ -288,6 +288,8 @@ Server 保持 **Go 单二进制解压即用** 架构。V1 严格对齐现有线�
 
 ## 7. V1 范围边界与 V2 演进清单
 
+> **[Draft] 扩展草案**：近期优先落地的 **Server & Desktop** V2 插件规范见 [`plugin-v2-server-desktop.md`](./plugin-v2-server-desktop.md)；包含 Web 与移动端的完整六端长期愿景见 [`plugin-v2-cross-platform-draft.md`](./plugin-v2-cross-platform-draft.md)（均处 Draft 阶段）。
+
 | 能力模块 | V1（本期落地） | V2（明确延后） |
 | :--- | :--- | :--- |
 | **Desktop 插件宿主 & IPC** | `PluginHost`、Named Pipe/UDS、9B LE 分帧、256-bit Token 鉴权、optional `sha256` 校验、双向 EOF 清理、120 行日志环形缓冲区 | 第三方市场/自动下载更新、远程签名信任链 |
