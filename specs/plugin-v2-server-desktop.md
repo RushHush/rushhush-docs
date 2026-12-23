@@ -1,6 +1,6 @@
 # RushHush 插件化架构规范（V2 · Server & Desktop 优先实施版）
 
-> **状态：`Draft`（Server & Desktop 优先实施版）** — 本文档聚焦 **服务端（`rushhush-server`）** 与 **桌面端（`rushhush-desktop`）** 的近期落地设计；Web 客户端与移动客户端插件运行时延后实施，完整六端长期愿景见 [`plugin-v2-cross-platform-draft.md`](./plugin-v2-cross-platform-draft.md)；`.rhplugin` 包格式、`index.json` Schema 与 `Ed25519` 签名验证的**冻结契约**见 [`plugin-package-and-registry.md`](./plugin-package-and-registry.md)。本文档不替代已定稿的 V1 规范 [`plugin-architecture.md`](./plugin-architecture.md)。
+> **状态：`Draft`（Server & Desktop 优先实施版）** — 本文档聚焦 **服务端（`rushhush-server`）** 与 **桌面端（`rushhush-desktop`）** 的近期落地设计；Web 客户端与移动客户端插件运行时延后实施，完整六端长期愿景见 [`plugin-v2-cross-platform-draft.md`](./plugin-v2-cross-platform-draft.md)；`.rhplugin` 包格式、`index.json` Schema 与 `Ed25519` 签名验证的**冻结契约**见 [`plugin-package-and-registry.md`](./plugin-package-and-registry.md)；`RushHushPluginBridge` JS SDK、`wry` 窗口 CSP、频道级 `roomPlugins` REST / WS 契约与首次打开信任确认框的**冻结契约**（Phase 2B）见 [`plugin-bridge-sdk.md`](./plugin-bridge-sdk.md)。本文档不替代已定稿的 V1 规范 [`plugin-architecture.md`](./plugin-architecture.md)。
 
 ---
 
@@ -164,14 +164,17 @@ flowchart TB
 
 ### 4.1 频道级 `roomPlugins` 机制
 
-- 服务端可在频道元数据中附带 `roomPlugins` 声明列表，指定该频道推荐/启用的插件（**仅限沙箱 `web-extension`**，禁止服务端静默下发 `sidecar` 或任意可执行文件）。
-- 桌面端首次打开某 `roomPlugins` 插件时，**必须弹出信任与权限确认对话框**（展示插件来源服务器、签名校验状态、请求权限列表），用户明确同意后才拉起 `wry` 沙箱窗口；绝不静默自动执行。
+> **规范性细节**：`RoomPlugin` 字段、服务端校验与错误码、REST / WS 下发、客户端解析流程、信任确认对话框字段与重新确认触发条件见 [`plugin-bridge-sdk.md`](./plugin-bridge-sdk.md) §8–§9；机器可读 Schema 为 [`schemas/plugin-room-plugins.schema.json`](./schemas/plugin-room-plugins.schema.json)，REST 定义为 [`openapi.yaml`](./openapi.yaml) `RoomPlugin`。
+
+- 服务端可在频道元数据中附带 `roomPlugins` 声明列表（`Channel.roomPlugins`，每频道 `<= 8` 项，`{ id, kind, version, permissions?, keyId?, downloadUrl?, sha256?, size?, note? }`），指定该频道推荐/启用的插件（**仅限沙箱 `web-extension`**，禁止服务端静默下发 `sidecar` 或任意可执行文件；其它 `kind` 由服务端以 `400 PLUGIN_ROOM_KIND_FORBIDDEN` 拒绝，客户端亦忽略）。
+- 客户端仅在用户点击后才下载房间插件，并按 [`plugin-package-and-registry.md`](./plugin-package-and-registry.md) §4.5 完整验签；已验签清单与声明不一致 → `PLUGIN_ROOM_DECLARATION_MISMATCH`。
+- 桌面端首次打开某 `roomPlugins` 插件时，**必须弹出信任与权限确认对话框**（展示插件来源服务器、插件 `id` / 版本、签名校验状态、请求权限列表），用户明确同意后才拉起 `wry` 沙箱窗口；绝不静默自动执行。权限升级、签名公钥变化、签名状态降级或包来源变化时**重新确认**。
 
 ### 4.2 三层运行时沙箱与最小权限
 
-- **显式权限白名单**：`voice.state`、`channel.read`、`message.read`、`message.send`、`storage.kv`、`ui.slots`、`net.http`、`ipc.control`、`net.local_loopback`。
+- **显式权限白名单**：`voice.state`、`channel.read`、`message.read`、`message.send`、`storage.kv`、`ui.slots`、`net.http`、`ipc.control`、`net.local_loopback`（后两项为 `sidecar` 专属，不向 `web-extension` 暴露；Bridge 方法与权限的 1:1 映射见 [`plugin-bridge-sdk.md`](./plugin-bridge-sdk.md) §4.1）。
 - **`wasm` 沙箱（`wasmtime` / `wazero`）**：默认关闭文件系统与网络访问，仅通过受控宿主导入函数暴露已授权能力；配置指令燃料（Fuel）与内存上限，防止死循环或 OOM 拖垮宿主。
-- **`web-extension` 沙箱（`wry`）**：独立本地自定义协议源 + 严格 CSP 策略，禁止直接访问文件系统、OS 命令与麦克风/摄像头；通过统一 `RushHushPluginBridge`（`postMessage` + 请求 ID）通信，宿主向容器注入石墨灰暗黑主题 CSS Variables。
+- **`web-extension` 沙箱（`wry`）**：独立本地自定义协议源 + 严格 CSP 策略，禁止直接访问文件系统、OS 命令与麦克风/摄像头；通过统一 `RushHushPluginBridge`（`postMessage` + 请求 ID）通信，宿主向容器注入石墨灰暗黑主题 CSS Variables（信封、方法/事件目录、`--rh-*` 变量表、CSP 基线与宿主侧强制规则见 [`plugin-bridge-sdk.md`](./plugin-bridge-sdk.md) §2–§7）。
 - **`sidecar` 隔离**：完整延续 V1 规范（256-bit 随机令牌首帧鉴权、SHA-256 摘要校验、双向 `EOF` 进程清理、120 行有界日志环形缓冲）。
 
 ---
@@ -249,7 +252,7 @@ flowchart TB
 | 阶段 | 范围 | 主要产出 | 验收重点 |
 | :--- | :--- | :--- | :--- |
 | **Phase 2A** | **底座、插件库、包管理与 Wasm** | 整理 `rushhush-core` workspace 边界；Server 支持 `plugins.registry_url`（默认官方源）并经 `ServerInfo` / `/admin/settings` 下发；Desktop 按源拉取并缓存 `index.json`、`.rhplugin` 解包 + SHA-256 / `Ed25519` 验签 + 开发者模式开关；Desktop 接入 `wasmtime`、Server 接入零 CGO `wazero`（支持 `none` / `declarative`）。 | `CGO_ENABLED=0` 单二进制构建不变；服务端自定义源覆盖默认官方源、缓存按源隔离；Wasm 插件热装/热卸/超限熔断通过单测；未签名插件默认拦截。 |
-| **Phase 2B** | **自定义 UI 与房间插件** | Desktop 按需独立停靠/弹出 `wry` WebView 子窗口 + `RushHushPluginBridge` JS SDK + 主题 CSS Token 注入；Server 支持频道 `roomPlugins` 声明，Desktop 实现首次打开信任与权限确认框。 | 关闭子窗口后内存完全回收；无 Wayland/DPI/z-order 遮挡；拒绝确认时插件绝不执行。 |
+| **Phase 2B** | **自定义 UI 与房间插件** | Desktop 按需独立停靠/弹出 `wry` WebView 子窗口 + `RushHushPluginBridge` JS SDK + 主题 CSS Token 注入；Server 支持频道 `roomPlugins` 声明，Desktop 实现首次打开信任与权限确认框（契约：[`plugin-bridge-sdk.md`](./plugin-bridge-sdk.md)）。 | 关闭子窗口后内存完全回收；无 Wayland/DPI/z-order 遮挡；拒绝确认时插件绝不执行。 |
 | **Phase 2C** | **高吞吐媒体与 V2.5 DSP** | 启用 V1 预留帧 `kind=7/8/9`（`ShmFrame` + `TextureCanvas` + 屏幕共享 Sidecar 插件 + SFU 多轨转发）；V2.5 评估接入桌面端 MIT 开源 **CLAP** `audio-dsp`。 | 屏幕共享帧率稳定且不影响实时语音线程；CLAP 热拔插崩溃隔离边界明确。 |
 
 > **后续阶段说明**：待 Phase 2A / 2B 在 Server 与 Desktop 稳定落地后，再按 [`plugin-v2-cross-platform-draft.md`](./plugin-v2-cross-platform-draft.md) 补齐其它客户端平台的能力。

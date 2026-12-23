@@ -41,6 +41,7 @@
 - [specs/plugin-architecture.md](./specs/plugin-architecture.md) — V1 插件化架构定稿与 V2 路线图（OS IPC 安全加固、9B 分帧、双向 EOF 清理、120 行日志环形缓冲、双会话 EasyTier、`mesh.config.*` RPC 与能力协商）
 - [specs/plugin-v2-server-desktop.md](./specs/plugin-v2-server-desktop.md) — **[Draft · 优先]** V2 插件化架构（Server & Desktop 优先实施版：`wasmtime`/`wazero`、独立 `wry` 自定义 UI 窗口、`.rhplugin` + `Ed25519`、`roomPlugins`）
 - [specs/plugin-package-and-registry.md](./specs/plugin-package-and-registry.md) — **[Frozen · Phase 2A]** `.rhplugin` 包格式、`manifest.json` v2 / `hashes.json` / `signature.json` / `index.json` JSON Schema（[`specs/schemas/`](./specs/schemas/)）、`Ed25519` 规范化签名与验证流程、V1 兼容映射、官方插件库 `rushhush-plugins` 目录与发布校验
+- [specs/plugin-bridge-sdk.md](./specs/plugin-bridge-sdk.md) — **[Frozen · Phase 2B]** `RushHushPluginBridge` JS SDK（`postMessage` 信封、方法/事件与权限 1:1 映射、超时与结构化错误）、石墨灰 `--rh-*` CSS Variables、`wry` 严格 CSP 与宿主侧强制规则、频道级 `roomPlugins` REST / WS 契约（仅 `web-extension`）与首次打开信任确认框
 - [specs/plugin-v2-cross-platform-draft.md](./specs/plugin-v2-cross-platform-draft.md) — **[Draft · 长期]** V2 全平台（含 Web 与移动端）插件架构长期草案
 - [specs/error-codes.md](./specs/error-codes.md) — REST / WS / 客户端传输层统一错误码表
 

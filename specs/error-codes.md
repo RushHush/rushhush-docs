@@ -90,7 +90,7 @@ WebSocket 错误事件格式：`{ "type": "sys.error", "payload": { "refId": "..
 | `PLUGIN_SIGNATURE_INVALID` | 403 / Client | 签名文件格式非法、`keyId` 与 `publicKey` 不符，或 Ed25519 严格验签失败（含可延展签名） |
 | `PLUGIN_SIGNATURE_UNTRUSTED_KEY` | 403 / Client | 签名公钥不在受信列表（官方内置 / 用户已确认的自定义源公钥）；开发者模式可放行但持续显示风险徽标 |
 | `PLUGIN_SIGNATURE_KEY_REVOKED` | 403 / Client | 签名公钥已被吊销；**开发者模式也不放行** |
-| `PLUGIN_TRUST_DENIED` | Client | 用户拒绝信任服务端下发的自定义插件库公钥 / 拒绝 `roomPlugins` 信任确认 |
+| `PLUGIN_TRUST_DENIED` | Client | 用户拒绝信任服务端下发的自定义插件库公钥 / 拒绝 `roomPlugins` 或 `web-extension` 首次打开信任确认（[`plugin-bridge-sdk.md`](./plugin-bridge-sdk.md) §9），插件绝不执行 |
 | `PLUGIN_INDEX_MISMATCH` | 409 / Client | 已验签的包清单 / 签名与 `index.json` 条目（`id` / `version` / `kind` / `platforms` / `permissions` / `keyId`）不一致 |
 
 ### 插件库与下载
@@ -103,3 +103,34 @@ WebSocket 错误事件格式：`{ "type": "sys.error", "payload": { "refId": "..
 | `PLUGIN_REGISTRY_SCHEMA_UNSUPPORTED` | 502 / Client | `index.json` 的 `schemaVersion` 宿主不支持 |
 | `PLUGIN_NOT_FOUND` | 404 / Client | 插件库中不存在所请求的 `id` / `version`，或已 `yanked` 且无可用候选 |
 | `PLUGIN_DOWNLOAD_FAILED` | 502 / Client | `.rhplugin` 下载失败（非 2xx、连接中断、超限或重定向降级） |
+
+## 插件 Bridge 与房间插件错误（Plugin V2 · Phase 2B）
+
+> 规范性语义见 [`plugin-bridge-sdk.md`](./plugin-bridge-sdk.md) §3.7 / §8 / §10。**域**列：`Bridge` 为 Desktop 宿主经 `RushHushPluginBridge` 返回给 `web-extension` 页面的 `error.code`（不经 HTTP；宿主代理服务端 REST 时，服务端错误码原样透传）；`Server` 为 `rushhush-server` REST 响应；`Client` 为 Desktop 本地诊断。
+
+### 频道 `roomPlugins`
+
+| 错误码 | HTTP / 域 | 说明 |
+| :--- | :---: | :--- |
+| `PLUGIN_ROOM_KIND_FORBIDDEN` | 400 / Server | `POST /channels` / `PATCH /channels/{channelId}` 的 `roomPlugins` 条目 `kind` 缺失或不是 `web-extension`（`sidecar` / `wasm` / `audio-dsp` / 可执行声明），或插件库索引显示该插件不是仅 `desktop` 的 `web-extension`；`details: { index, kind }` |
+| `PLUGIN_ROOM_PLUGINS_INVALID` | 400 / Server | `roomPlugins` 未通过 Schema、同频道 `id` 重复、超过 8 项、分类频道声明插件，或（插件库缓存有效时）`(id, version)` 不存在 / 已撤回 / `permissions` / `keyId` 与索引不符；`details: { index, field }` |
+| `PLUGIN_ROOM_DECLARATION_MISMATCH` | Client | 已验签的包与 `roomPlugins` 声明不一致（`id` / `version` / `kind` / `platforms` / `permissions` / `keyId`），拒绝打开 |
+
+### `RushHushPluginBridge`
+
+| 错误码 | 域 | 说明 |
+| :--- | :---: | :--- |
+| `PLUGIN_BRIDGE_BAD_MESSAGE` | Bridge | 信封未通过 Schema（`rhb` / `type` / `id` / `timeoutMs`）、插件发送了 `response` / `event`，或在途请求 `id` 重复 |
+| `PLUGIN_BRIDGE_NOT_READY` | Bridge | 握手（`host.getContext`）完成前调用其它方法 |
+| `PLUGIN_BRIDGE_UNKNOWN_METHOD` | Bridge | 方法不在目录中（含 `ipc.*` 等 `sidecar` 专属能力） |
+| `PLUGIN_BRIDGE_INVALID_PARAMS` | Bridge | 参数未通过方法 Schema 或语义校验（如 `ui.updateSlot` 槽位未在清单声明） |
+| `PLUGIN_BRIDGE_PERMISSION_DENIED` | Bridge | 方法所需权限不在用户批准的授权集合中 |
+| `PLUGIN_BRIDGE_UNAVAILABLE` | Bridge | 前置上下文缺失（无上下文频道、与服务端断开等），可重试 |
+| `PLUGIN_BRIDGE_TIMEOUT` | Bridge | 请求超过 SDK `timeoutMs` 或宿主方法上限 |
+| `PLUGIN_BRIDGE_CANCELLED` | Bridge | 请求被 `bridge.cancel` / `AbortSignal` 取消，或窗口正在关闭 |
+| `PLUGIN_BRIDGE_RATE_LIMITED` | Bridge | 超出每窗口在途上限（32）或方法限流；`details.retryAfterMs` |
+| `PLUGIN_BRIDGE_PAYLOAD_TOO_LARGE` | Bridge | 消息（插件→宿主 2 MiB）、`net.fetch` 请求体（1 MiB）或响应体（4 MiB）超限 |
+| `PLUGIN_BRIDGE_STORAGE_QUOTA` | Bridge | `storage.kv` 单值 64 KiB / 命名空间 1 MiB / 1024 键配额超限 |
+| `PLUGIN_BRIDGE_NET_BLOCKED` | Bridge | `net.fetch` 被策略拒绝：非 `https`、目标为回环 / 私网 / 链路本地地址、`https→http` 重定向、禁用请求头 |
+| `PLUGIN_BRIDGE_NET_FAILED` | Bridge | `net.fetch` 网络层失败（DNS / TLS / 连接中断）；HTTP 4xx/5xx 不属于此错误 |
+| `PLUGIN_BRIDGE_HOST_ERROR` | Bridge | 宿主内部错误 |

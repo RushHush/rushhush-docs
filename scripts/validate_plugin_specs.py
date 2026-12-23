@@ -15,6 +15,12 @@ What this script checks (see specs/plugin-package-and-registry.md):
    cross-checked with ``cryptography`` when installed).
 4. A reference implementation of the verification flow (spec section 4.5) passes a
    table of positive / negative test vectors and yields the documented error codes.
+5. Phase 2B contracts (specs/plugin-bridge-sdk.md): the RushHushPluginBridge message
+   schema and the channel ``roomPlugins`` schema have fixtures, every bridge method /
+   event maps to exactly one permission of the docs#1 whitelist (or ``core``), the
+   markdown catalog / theme table / error-code table cover the schema, and (when PyYAML
+   is installed) ``specs/openapi.yaml`` RoomPlugin / Channel.roomPlugins /
+   pluginTrustedKeys stay identical to the JSON Schemas.
 
 Usage:
     python scripts/validate_plugin_specs.py                    # check (CI)
@@ -49,7 +55,11 @@ SCHEMA_FILES = {
     "hashes": "plugin-hashes.schema.json",
     "signature": "plugin-signature.schema.json",
     "registry-index": "plugin-registry-index.schema.json",
+    "bridge-message": "plugin-bridge-message.schema.json",
+    "room-plugins": "plugin-room-plugins.schema.json",
 }
+SPECS_DIR = ROOT / "specs"
+BRIDGE_DOC = SPECS_DIR / "plugin-bridge-sdk.md"
 
 SIGNING_DOMAIN = b"RushHush-Plugin-Signature-v1\n"
 TEST_KEY_SEED_PHRASE = b"rushhush-plugin-spec-test-key-DO-NOT-TRUST"
@@ -706,6 +716,23 @@ def check_index_semantics(index: dict) -> list[str]:
     return errs
 
 
+def check_room_plugins_semantics(entries: list) -> list[str]:
+    """Channel.roomPlugins rules not expressible in JSON Schema (plugin-bridge-sdk.md section 8.2)."""
+    errs = []
+    seen: set[str] = set()
+    for i, p in enumerate(entries):
+        if p["id"] in seen:
+            errs.append(f"roomPlugins[{i}]: duplicate plugin id {p['id']!r}")
+        seen.add(p["id"])
+    return errs
+
+
+SEMANTIC_CHECKS = {
+    "registry-index": check_index_semantics,
+    "room-plugins": check_room_plugins_semantics,
+}
+
+
 def build_package(src: Path, extra: dict[str, bytes] | None = None, drop: tuple[str, ...] = ()) -> bytes:
     """Deterministic (STORED, fixed timestamps, sorted) .rhplugin builder used by fixtures/tests."""
     files = {p.name: p.read_bytes() for p in src.iterdir() if p.is_file() and p.name in PACKAGE_MEMBERS}
@@ -872,12 +899,12 @@ def check_fixtures(schemas: dict) -> None:
                     fail(f"{rel} should be valid: {errs[:3]}")
                 elif kind == "invalid" and not errs:
                     fail(f"{rel} should be INVALID but validated")
-                elif kind in ("valid", "invalid-semantic") and name == "registry-index" and not errs:
-                    sem = check_index_semantics(inst)
+                elif kind in ("valid", "invalid-semantic") and name in SEMANTIC_CHECKS and not errs:
+                    sem = SEMANTIC_CHECKS[name](inst)
                     if kind == "valid" and sem:
                         fail(f"{rel}: semantic errors {sem}")
                     if kind == "invalid-semantic" and not sem:
-                        fail(f"{rel} should violate index semantics")
+                        fail(f"{rel} should violate {name} semantics")
                 elif kind == "invalid-semantic" and errs:
                     fail(f"{rel} is meant to pass the schema: {errs[:3]}")
     print(f"OK: {count} fixtures checked")
@@ -1038,11 +1065,125 @@ def check_verifier(schemas: dict) -> None:
     print("OK: verifier vectors")
 
 
+def check_bridge_contract(schemas: dict) -> None:
+    """Phase 2B: permission mapping, markdown catalog and error-code coverage."""
+    bridge = schemas["bridge-message"]
+    perms = set(schemas["manifest-v2"]["properties"]["permissions"]["items"]["enum"])
+    method_map = bridge.get("x-rushhush-method-permissions", {})
+    event_map = bridge.get("x-rushhush-event-permissions", {})
+    unexposed = set(bridge.get("x-rushhush-unexposed-permissions", []))
+    methods = bridge["$defs"]["request"]["properties"]["method"]["enum"]
+    events = bridge["$defs"]["event"]["properties"]["event"]["enum"]
+    if set(methods) != set(method_map):
+        fail(f"bridge: method enum and x-rushhush-method-permissions differ: {sorted(set(methods) ^ set(method_map))}")
+    if set(events) != set(event_map):
+        fail(f"bridge: event enum and x-rushhush-event-permissions differ: {sorted(set(events) ^ set(event_map))}")
+    for name, perm in {**method_map, **event_map}.items():
+        if perm != "core" and perm not in perms:
+            fail(f"bridge: {name} maps to {perm!r}, which is not in the docs#1 permission whitelist")
+        if perm in unexposed:
+            fail(f"bridge: {name} maps to sidecar-only permission {perm!r}")
+    exposed = set(bridge["$defs"]["permission"]["enum"])
+    if exposed | unexposed != perms or exposed & unexposed:
+        fail(f"bridge: exposed {sorted(exposed)} + unexposed {sorted(unexposed)} must partition the whitelist {sorted(perms)}")
+    for perm in sorted(exposed):
+        if perm not in method_map.values():
+            fail(f"bridge: permission {perm!r} has no bridge method")
+    room_perms = set(schemas["room-plugins"]["$defs"]["roomPlugin"]["properties"]["permissions"]["items"]["enum"])
+    if room_perms != exposed:
+        fail(f"roomPlugins permissions {sorted(room_perms)} must equal the bridge-exposed set {sorted(exposed)}")
+    slots = schemas["manifest-v2"]["properties"]["ui"]["properties"]["slots"]["items"]["enum"]
+    if bridge["$defs"]["slot"]["enum"] != slots:
+        fail("bridge: slot enum must equal manifest ui.slots enum")
+    pid = schemas["manifest-v2"]["$defs"]["pluginId"]["pattern"]
+    if schemas["room-plugins"]["$defs"]["roomPlugin"]["properties"]["id"]["pattern"] != pid:
+        fail("roomPlugins id pattern must equal the manifest v2 pluginId pattern")
+    if schemas["room-plugins"]["$defs"]["roomPlugin"]["properties"]["version"]["pattern"] != schemas["manifest-v2"]["$defs"]["semver"]["pattern"]:
+        fail("roomPlugins version pattern must equal the manifest v2 semver pattern")
+
+    try:
+        doc = BRIDGE_DOC.read_text(encoding="utf-8")
+        codes_doc = (SPECS_DIR / "error-codes.md").read_text(encoding="utf-8")
+    except OSError as exc:
+        fail(f"bridge docs: {exc}")
+        return
+    for name in list(methods) + list(events):
+        if f"`{name}`" not in doc:
+            fail(f"plugin-bridge-sdk.md does not document `{name}`")
+    for var in bridge["$defs"]["themeVariables"]["required"]:
+        if f"`{var}`" not in doc:
+            fail(f"plugin-bridge-sdk.md theme table is missing `{var}`")
+    for reason in bridge["$defs"]["data.bridge.closing"]["properties"]["reason"]["enum"]:
+        if f"`{reason}`" not in doc:
+            fail(f"plugin-bridge-sdk.md does not document bridge.closing reason `{reason}`")
+    defined = set(re.findall(r"^\| `([A-Z][A-Z0-9_]+)` \|", codes_doc, re.M))
+    for code in sorted(set(re.findall(r"\bPLUGIN_[A-Z0-9_]*[A-Z0-9]\b", doc))):
+        if code not in defined:
+            fail(f"plugin-bridge-sdk.md uses {code}, which is not defined in error-codes.md")
+    for code in sorted(c for c in defined if c.startswith(("PLUGIN_BRIDGE_", "PLUGIN_ROOM_"))):
+        if code not in doc:
+            fail(f"error-codes.md defines {code}, but plugin-bridge-sdk.md never specifies it")
+    print(f"OK: bridge contract ({len(methods)} methods, {len(events)} events, {len(exposed)} exposed permissions)")
+
+
+def check_openapi_alignment(schemas: dict) -> None:
+    """specs/openapi.yaml must mirror the roomPlugins / trusted-key JSON Schemas (needs PyYAML)."""
+    try:
+        import yaml  # type: ignore
+    except ImportError:
+        print("SKIP: OpenAPI alignment (PyYAML not installed)")
+        return
+    try:
+        api = yaml.safe_load((SPECS_DIR / "openapi.yaml").read_text(encoding="utf-8"))
+        comp = api["components"]["schemas"]
+    except Exception as exc:  # noqa: BLE001
+        fail(f"openapi.yaml: {exc}")
+        return
+    room = schemas["room-plugins"]
+    js = room["$defs"]["roomPlugin"]
+    rp = comp.get("RoomPlugin")
+    if not isinstance(rp, dict):
+        fail("openapi.yaml: components.schemas.RoomPlugin is missing")
+        return
+    if set(rp.get("properties", {})) != set(js["properties"]):
+        fail(f"openapi RoomPlugin properties differ: {sorted(set(rp.get('properties', {})) ^ set(js['properties']))}")
+    if set(rp.get("required", [])) != set(js["required"]):
+        fail("openapi RoomPlugin.required differs from the JSON Schema")
+    if rp.get("additionalProperties") is not False:
+        fail("openapi RoomPlugin must set additionalProperties: false")
+    if rp.get("properties", {}).get("kind", {}).get("enum") != [js["properties"]["kind"]["const"]]:
+        fail("openapi RoomPlugin.kind must be enum [web-extension]")
+    for key, sub in js["properties"].items():
+        osub = rp.get("properties", {}).get(key, {})
+        for kw in ("pattern", "maxLength", "minimum", "maximum", "maxItems", "uniqueItems"):
+            if sub.get(kw) != osub.get(kw):
+                fail(f"openapi RoomPlugin.{key}.{kw} = {osub.get(kw)!r}, JSON Schema has {sub.get(kw)!r}")
+    oper = rp.get("properties", {}).get("permissions", {}).get("items", {}).get("enum")
+    if oper != js["properties"]["permissions"]["items"]["enum"]:
+        fail("openapi RoomPlugin.permissions enum differs from the JSON Schema")
+    for owner in ("Channel", "CreateChannelRequest", "UpdateChannelRequest"):
+        prop = comp.get(owner, {}).get("properties", {}).get("roomPlugins")
+        if not prop:
+            fail(f"openapi {owner}.roomPlugins is missing")
+            continue
+        if prop.get("items", {}).get("$ref") != "#/components/schemas/RoomPlugin" or prop.get("maxItems") != room["maxItems"]:
+            fail(f"openapi {owner}.roomPlugins must be an array of RoomPlugin with maxItems {room['maxItems']}")
+    key_pat = schemas["registry-index"]["properties"]["signingKeys"]["items"]["properties"]["publicKey"]["pattern"]
+    for owner in ("ServerInfo", "ServerSettings"):
+        props = comp.get(owner, {}).get("properties", {})
+        if props.get("pluginTrustedKeys", {}).get("items", {}).get("pattern") != key_pat:
+            fail(f"openapi {owner}.pluginTrustedKeys items must use the Ed25519 publicKey pattern {key_pat}")
+        if "pluginRegistryUrl" not in props:
+            fail(f"openapi {owner}.pluginRegistryUrl is missing")
+    print("OK: openapi.yaml RoomPlugin / roomPlugins / pluginTrustedKeys aligned with JSON Schemas")
+
+
 def check_readme_links() -> None:
     for readme in ("README.md", "README.en.md"):
         text = (ROOT / readme).read_text(encoding="utf-8")
-        if "plugin-package-and-registry.md" not in text:
-            fail(f"{readme} must link specs/plugin-package-and-registry.md")
+        for doc in ("plugin-package-and-registry.md", "plugin-bridge-sdk.md"):
+            if doc not in text:
+                fail(f"{readme} must link specs/{doc}")
 
 
 def main() -> int:
@@ -1059,6 +1200,8 @@ def main() -> int:
         check_signed_package(schemas)
         check_v1_normalization(schemas)
         check_verifier(schemas)
+        check_bridge_contract(schemas)
+        check_openapi_alignment(schemas)
     check_readme_links()
     print("jsonschema cross-check:", "enabled" if jsonschema is not None else "not installed (builtin validator only)")
     if failures:
