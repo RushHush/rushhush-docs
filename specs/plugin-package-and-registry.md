@@ -416,4 +416,4 @@ pip install jsonschema                                       # 可选：启用�
 - 本文 Schema 的 `$id` 位于 `https://rushhush.github.io/rushhush-docs/schemas/`；`schemaVersion` / `apiVersion` 为破坏性变更的唯一开关。
 - **向后兼容的增量**（新增可选字段、新增枚举值）：必须同时提升文档并通知 `rushhush-server` / `rushhush-desktop` 仓库；因 `additionalProperties: false`，旧宿主会拒绝含新字段的清单，因此新增字段**只能**随新的 `apiVersion` / `schemaVersion` 发布，或使用 `x-` 前缀扩展。
 - **保留项**：`kind: audio-dsp`（V2.5）、`platforms: web|mobile`、`ui.slots` 的 V2 槽位语义实现、`media` 相关帧（`kind=7/8/9`）均在本期仅占位。
-- **范围外**：权限运行时授权 UI、`roomPlugins` 信任弹窗（Phase 2B）、REST/OpenAPI 对 `pluginRegistryUrl` / `pluginTrustedKeys` 字段的契约（见 rushhush-docs#2）。
+- **范围外**：权限运行时授权 UI、`roomPlugins` 信任弹窗与 `web-extension` Bridge（Phase 2B，见 [`plugin-bridge-sdk.md`](./plugin-bridge-sdk.md)）；REST/OpenAPI 对 `pluginRegistryUrl` / `pluginTrustedKeys` 字段的契约见 [`openapi.yaml`](./openapi.yaml) `ServerInfo` / `ServerSettings`（rushhush-docs#2）。

@@ -210,6 +210,8 @@ paths:
       description: >-
         Desktop / Web 客户端管理员（`owner` / `admin`）与 Server Admin 均调用此接口创建频道。
         创建成功后服务端写入审计日志 `channel.created` 并向全员广播 WS 事件 `channel.created`。
+        可选 `roomPlugins` 仅接受沙箱 `kind: web-extension`；声明 `sidecar` / `wasm` / `audio-dsp` 或可执行内容返回
+        `400 PLUGIN_ROOM_KIND_FORBIDDEN`，其它 `roomPlugins` 校验失败返回 `400 PLUGIN_ROOM_PLUGINS_INVALID`（规则见 specs/plugin-bridge-sdk.md §8.2）。
       requestBody:
         required: true
         content:
@@ -223,7 +225,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Channel"
-        "400": { $ref: "#/components/responses/ErrorResponse" }
+        "400": { $ref: "#/components/responses/RoomPluginsRejected" }
         "403": { $ref: "#/components/responses/ErrorResponse" }
 
   /channels/{channelId}:
@@ -241,6 +243,7 @@ paths:
         - **局部更新语义**：未传入的字段保持原值不变。
         - **`password` 语义**：省略字段表示保持现有密码不变；传入 `""` 或 `null` 表示清除密码（`hasPassword` 变为 `false`）；传入非空字符串表示设置或重置密码（`hasPassword` 变为 `true`）。密码变更仅影响后续新加入成员，不踢出当前已在频道内的成员。
         - **在线副作用**：更新成功后写入审计日志 `channel.updated` 并向全员广播 WS 事件 `channel.updated`；若语音频道的 `transportMode` 或 `p2pMaxPeers` 变化且存在在线语音成员，服务端重新评估传输策略并按需下发 `transport.switch`；若 `audioProfile`（四档频道最高音质上限）变化，在线客户端不断线实时重新钳制自身生效码率并按需热切换降噪/DSP 旁路。
+        - **`roomPlugins` 语义**：整体替换（省略保持不变，`[]` 清空）；仅接受沙箱 `kind: web-extension`，声明 `sidecar` / `wasm` / `audio-dsp` 或可执行内容返回 `400 PLUGIN_ROOM_KIND_FORBIDDEN`，其它校验失败返回 `400 PLUGIN_ROOM_PLUGINS_INVALID`（规则见 specs/plugin-bridge-sdk.md §8.2）；变更随 `channel.updated` 广播，客户端关闭已被移除的房间插件窗口。
       requestBody:
         required: true
         content:
@@ -254,7 +257,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Channel"
-        "400": { $ref: "#/components/responses/ErrorResponse" }
+        "400": { $ref: "#/components/responses/RoomPluginsRejected" }
         "403": { $ref: "#/components/responses/ErrorResponse" }
         "404": { $ref: "#/components/responses/ErrorResponse" }
     delete:
@@ -621,6 +624,11 @@ paths:
       tags: [admin]
       security: [{ bearerAuth: [] }]
       summary: 更新实例配置
+      description: >-
+        局部更新（未传入或 `null` 字段保持原值不变）。`pluginRegistryUrl` 传 `""` 重置为默认官方插件库，非法 URL（非 `https://`，且不满足
+        `localhost` / 私有 IP 例外，或长度超过 2048）返回 `400 PLUGIN_REGISTRY_URL_INVALID`；`pluginTrustedKeys` 传 `[]` 清空，
+        任一项不是 32 字节 Ed25519 公钥（标准 Base64 44 字符，或带指纹校验前缀的 `sha256:<64-hex>=<base64>`）返回 `400 BAD_REQUEST`，
+        响应规范化为标准 Base64。变更后新值经 `GET /server/info` 下发。
       requestBody:
         required: true
         content:
@@ -634,6 +642,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ServerSettings"
+        "400": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
 
   /admin/invites:
     get:
@@ -970,6 +980,28 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/ApiError"
+    RoomPluginsRejected:
+      description: >-
+        请求参数非法。`roomPlugins` 条目 `kind` 缺失或不是 `web-extension`（如 `sidecar` / `wasm` / `audio-dsp`）时返回
+        `PLUGIN_ROOM_KIND_FORBIDDEN`；其它 `roomPlugins` 校验失败（Schema、重复 `id`、超过 8 项、分类频道、插件库索引不符）返回
+        `PLUGIN_ROOM_PLUGINS_INVALID`；其它字段错误返回 `BAD_REQUEST`。规则见 specs/plugin-bridge-sdk.md §8.2。
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          examples:
+            roomPluginKindForbidden:
+              summary: 服务端拒绝声明 sidecar 房间插件
+              value:
+                code: PLUGIN_ROOM_KIND_FORBIDDEN
+                message: roomPlugins only accepts kind web-extension
+                details: { index: 0, kind: sidecar }
+            roomPluginsInvalid:
+              summary: 同一频道重复声明同一插件
+              value:
+                code: PLUGIN_ROOM_PLUGINS_INVALID
+                message: duplicate plugin id in roomPlugins
+                details: { index: 1, field: id }
 
   schemas:
     Platform:
@@ -1034,11 +1066,22 @@ components:
           description: 服务端当前启用的能力列表（例如 `["voice.opus", "mesh.easytier", "game.lan", "storage.presign"]`）
         pluginRegistryUrl:
           type: string
-          description: 服务端指定的插件库索引地址（留空时客户端默认使用官方插件库 `https://rushhush.github.io/rushhush-plugins/index.json`）
+          maxLength: 2048
+          description: >-
+            服务端当前生效的插件库 `index.json` 地址（来自 `plugins.registry_url` 或 `/admin/settings`；支持 Phase 2A 的服务端在未配置时亦返回内置官方默认地址
+            `https://rushhush.github.io/rushhush-plugins/index.json`，省略或为空字符串时客户端同样回退官方插件库）。必须为 `https://`（仅 `localhost` /
+            私有 IP / 客户端开发者模式允许 `http://`），客户端校验失败按 `PLUGIN_REGISTRY_URL_INVALID` 处理；频道 `roomPlugins` 未给出 `downloadUrl`
+            时也在此插件库解析（specs/plugin-package-and-registry.md §6.3、specs/plugin-bridge-sdk.md §8）。
         pluginTrustedKeys:
           type: array
-          items: { type: string }
-          description: 服务端声明的自定义插件库 Ed25519 公钥列表（非官方公钥客户端首次使用前须弹窗确认）
+          maxItems: 64
+          items:
+            type: string
+            pattern: '^[A-Za-z0-9+/]{43}=$'
+          description: >-
+            服务端声明的自定义插件库 Ed25519 公钥（来自 `plugins.trusted_public_keys`，为空时可省略，客户端视省略为 `[]`）。每项为 32 字节原始公钥的标准 Base64
+            （带 `=` 填充，44 字符），客户端据此计算 `keyId = "sha256:" + hex(SHA-256(公钥))`。非官方公钥在客户端首次使用前
+            必须弹窗经用户确认，绝不静默加入受信列表（specs/plugin-package-and-registry.md §4.2）。
 
     User:
       type: object
@@ -1082,6 +1125,69 @@ components:
         audioProfile: { $ref: "#/components/schemas/AudioProfile" }
         isTemporary: { type: boolean }
         hasPassword: { type: boolean }
+        roomPlugins:
+          type: array
+          maxItems: 8
+          items: { $ref: "#/components/schemas/RoomPlugin" }
+          description: >-
+            频道级房间插件声明（仅沙箱 `web-extension`，同一频道 `id` 唯一，顺序即展示顺序）。客户端首次打开前必须弹出信任与权限确认框。
+            未实现 Phase 2B 的服务端可省略此字段，客户端视为 `[]`。
+
+    RoomPlugin:
+      type: object
+      description: |-
+        频道级房间插件声明（规范：specs/plugin-bridge-sdk.md §8；机器可读 Schema：specs/schemas/plugin-room-plugins.schema.json，CI 校验二者逐字段一致）。
+        - **仅允许沙箱 `kind: web-extension`**：`wasm` / `sidecar` / `audio-dsp` 或任何可执行声明一律以 `400 PLUGIN_ROOM_KIND_FORBIDDEN` 拒绝，客户端也会忽略此类条目。
+        - 客户端仅在用户点击后下载，按 specs/plugin-package-and-registry.md §4.5 完整验签，并在首次打开前弹出信任与权限确认框；绝不静默执行。
+        - 已验签清单与声明（`id` / `version` / `kind` / `permissions` / `keyId`）不一致时客户端以 `PLUGIN_ROOM_DECLARATION_MISMATCH` 拒绝。
+      required: [id, kind, version]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: '^(?!.*\.\.)[a-z0-9][a-z0-9._-]{0,63}$'
+          description: 插件 `id`（与 manifest v2 规则相同，小写）
+        kind:
+          type: string
+          enum: [web-extension]
+          description: 固定 `web-extension`；其它取值返回 `400 PLUGIN_ROOM_KIND_FORBIDDEN`
+        version:
+          type: string
+          maxLength: 64
+          pattern: '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'
+          description: 精确 SemVer（不接受范围）；客户端不自动升级 / 降级房间插件
+        permissions:
+          type: array
+          uniqueItems: true
+          maxItems: 7
+          items:
+            type: string
+            enum: [voice.state, channel.read, message.read, message.send, storage.kv, ui.slots, net.http]
+          description: 已签名清单 `permissions` 的预览副本（仅 Bridge 可暴露的 7 项，不含 `ipc.control` / `net.local_loopback`）；以已签名清单为准
+        keyId:
+          type: string
+          pattern: '^sha256:[0-9a-f]{64}$'
+          description: 可选签名公钥固定（pin），包签名 `keyId` 必须相等
+        downloadUrl:
+          type: string
+          maxLength: 1024
+          pattern: '^(https?://[^\s/?#@\\\x00-\x1F\x7F]+(?:[/?][^\s#\\\x00-\x1F\x7F]*)?|/(?!/)[^\s#\\\x00-\x1F\x7F]*)$'
+          description: 可选服务端托管 `.rhplugin`：绝对 `http(s)` URL 或以 `/` 开头、相对服务端源解析的路径（禁止用户信息、`#` 片段、反斜杠与控制字符）；省略时在生效插件库中按 `(id, version)` 解析
+        sha256:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+          description: 整个 `.rhplugin` 文件的小写十六进制 SHA-256（给出 `downloadUrl` 时必需）
+        size:
+          type: integer
+          minimum: 1
+          maximum: 134217728
+          description: 整个 `.rhplugin` 文件字节数（给出 `downloadUrl` 时必需）
+        note:
+          type: string
+          maxLength: 200
+          description: 不可信的管理员备注，客户端仅按纯文本显示并标注来源
+      dependentRequired:
+        downloadUrl: [sha256, size]
 
     CreateChannelRequest:
       type: object
@@ -1095,6 +1201,12 @@ components:
         transportMode: { $ref: "#/components/schemas/TransportMode", default: auto }
         p2pMaxPeers: { type: integer, minimum: 2, maximum: 16, default: 6 }
         audioProfile: { $ref: "#/components/schemas/AudioProfile", default: voice }
+        roomPlugins:
+          type: array
+          maxItems: 8
+          default: []
+          items: { $ref: "#/components/schemas/RoomPlugin" }
+          description: 可选房间插件声明（仅 `web-extension`；`category` 频道必须为空；校验规则见 specs/plugin-bridge-sdk.md §8.2）
 
     UpdateChannelRequest:
       type: object
@@ -1130,6 +1242,11 @@ components:
         audioProfile:
           $ref: "#/components/schemas/AudioProfile"
           description: 频道最高音质上限（`low` 32k / `voice` 64k / `high` 96k / `music` 128k；支持同频道多码率共存，客户端实际发送码率取 `min(频道上限, 个人偏好)`）
+        roomPlugins:
+          type: array
+          maxItems: 8
+          items: { $ref: "#/components/schemas/RoomPlugin" }
+          description: 房间插件声明，整体替换：省略保持不变，传 `[]` 清空；仅 `web-extension`（校验规则见 specs/plugin-bridge-sdk.md §8.2）
 
     RtcCredentials:
       type: object
@@ -1253,11 +1370,19 @@ components:
           items: { type: string }
         pluginRegistryUrl:
           type: string
-          description: 自定义插件库索引 URL（留空表示使用默认官方插件库）
+          maxLength: 2048
+          description: >-
+            自定义插件库 `index.json` URL（运行期覆盖 `plugins.registry_url`；`PATCH` 传空字符串重置为默认官方插件库）。
+            非法 URL 返回 `400 PLUGIN_REGISTRY_URL_INVALID`。
         pluginTrustedKeys:
           type: array
-          items: { type: string }
-          description: 自定义插件库对应的 Ed25519 公钥列表
+          maxItems: 64
+          items:
+            type: string
+            pattern: '^[A-Za-z0-9+/]{43}=$'
+          description: >-
+            自定义插件库对应的 Ed25519 公钥列表（运行期覆盖 `plugins.trusted_public_keys`；`PATCH` 传 `[]` 清空），规范格式为 32 字节原始公钥的标准 Base64（44 字符；`PATCH` 亦可接受带指纹校验前缀的 `sha256:<64-hex>=<base64>` 并规范化为标准 Base64 输出）。
+            服务端下发到 `ServerInfo.pluginTrustedKeys` 后，客户端首次使用前仍须弹窗经用户确认。
 
     Invite:
       type: object
