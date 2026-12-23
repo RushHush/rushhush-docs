@@ -82,7 +82,7 @@ default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsa
 
 1. **导航**：只允许导航到本插件源内路径；其它一切（`http(s)://`、`file://`、其它插件源、`javascript:`、`data:` 顶层导航）拒绝。`<a target="_blank">` 与 `window.open` 新窗口请求一律拒绝（**不**自动在外部浏览器打开）。
 2. **下载**：拒绝一切下载请求。
-3. **权限请求**：WebView 的摄像头、麦克风、屏幕捕获、地理位置、通知、MIDI、剪贴板读取、全屏外的设备类权限请求一律自动拒绝（呼应「实时语音零 WebView 介入」红线：插件**无法**接触音频栈）。
+3. **权限请求**：WebView 的摄像头、麦克风、屏幕捕获、地理位置、通知、MIDI、剪贴板读取、全屏外的设备类权限请求一律自动拒绝（呼应「实时语音零 WebView 介入」红线：WebView **零**麦克风与音频设备访问权；短音频播放仅可经默认关闭的宿主原生 `voice.playClip` 注入，见 §4.3）。
 4. **开发者工具**：仅在「开发者模式」开启时允许打开 DevTools。
 5. **IPC 来源**：IPC handler 只接受当前 URL 属于本插件源的顶层文档消息；来源不符的消息直接丢弃、记录安全日志并销毁窗口（§7 规则 1）。
 
@@ -179,7 +179,7 @@ default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsa
 | 权限（docs#1） | 方法 | 事件 |
 | :--- | :--- | :--- |
 | `core`（无需权限） | `host.getContext` `bridge.cancel` `window.setTitle` `window.close` | `theme.changed` `window.visibilityChanged` `bridge.closing` |
-| `voice.state` | `voice.getState` | `voice.stateChanged` `voice.speakingChanged` |
+| `voice.state` | `voice.getState` `voice.playClip` | `voice.stateChanged` `voice.speakingChanged` |
 | `channel.read` | `channel.getCurrent` `channel.list` | `channel.currentChanged` |
 | `message.read` | `message.list` | `message.created` `message.updated` |
 | `message.send` | `message.send` | — |
@@ -206,15 +206,34 @@ default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsa
 | `window.visibilityChanged` | `{ visible, focused }` | 窗口可见性 / 焦点变化（插件**应当**在不可见时暂停动画） |
 | `bridge.closing` | `{ reason }` | 即将销毁窗口（§2.1）。`reason` ∈ `user_closed` `plugin_requested` `plugin_disabled` `plugin_updated` `permission_revoked` `room_plugin_removed` `server_disconnected` `host_shutdown` |
 
-### 4.3 `voice.state`（只读语音状态）
+### 4.3 `voice.state`（只读语音状态与可选短音频注入）
 
 | 方法 / 事件 | `params` / `data` | `result` | 说明 |
 | :--- | :--- | :--- | :--- |
 | `voice.getState` | `{}` | `VoiceState` | 当前用户所在语音频道的状态；未在语音中时 `inVoice: false`、其余为 `null` / `[]`（不报错） |
+| `voice.playClip` | `{ pcm16Base64, sampleRate, channels, gain?, clipId? }` | `VoicePlayClipResult` | **可选**桌面原生短音频 PCM16LE 注入（向后兼容增量，复用 `voice.state` 权限，不新增/修改冻结的 `apiVersion: 2` 权限白名单）；受下文硬性宿主不变量约束 |
 | `voice.stateChanged` | `VoiceState` | — | 任一字段变化时推送完整快照（节流 `>= 250ms`） |
 | `voice.speakingChanged` | `{ channelId, speakerIds }` | — | 活跃说话人变化（节流 `250ms`，与 `sfu.speakers` 一致） |
 
-**只读**：Bridge 不提供静音、闭麦、切换传输、音频帧或 Game LAN 控制等任何控制或媒体接口。
+**只读边界**：`voice.getState` 及事件严格只读；Bridge 不提供静音、闭麦、切换传输、麦克风采集、任意实时音频流或 Game LAN 控制等接口。
+
+**`voice.playClip` 参数与结果**（Schema：`$defs["params.voice.playClip"]` / `$defs.voicePlayClipResult`；`additionalProperties: false`）：
+
+- 请求 `params`：
+  - `pcm16Base64`（必需，`string`）：标准带填充 RFC 4648 Base64（`minLength: 4`，`maxLength: 700000`），编码小端序有符号 16 位 PCM（`PCM16LE`）；须帧对齐（解码字节数 `% (channels * 2) === 0`）。
+  - `sampleRate`（必需，常量 `48000`）：采样率（Hz）。
+  - `channels`（必需，`1 | 2`）：单声道或交错双声道。
+  - `gain`（可选，`number`，`0..1`）：单次片段增益系数（缺省 `1.0`），宿主侧与用户独立的「插件音频增益」滑块相乘。
+  - `clipId`（可选，`string`，`^[A-Za-z0-9._-]{1,64}$`）：调用方自定义标识，供宿主审计与冷却诊断使用。
+- 响应 `result`：`{ accepted: boolean, durationMs: integer, cooldownMs?: integer }`。当用户未启用插件音频注入、当前未在语音频道中或仍处于冷却期时，宿主**可以**以 `ok: true` 返回 `accepted: false`（冷却期附带剩余 `cooldownMs`）。参数格式非法、Base64 无法解码、解码体积超限、时长超限或未帧对齐 → `PLUGIN_BRIDGE_INVALID_PARAMS`；极端高频洪泛 → `PLUGIN_BRIDGE_RATE_LIMITED`。
+
+**`voice.playClip` 硬性宿主不变量**（宿主**必须**强制执行，插件无法绕过）：
+
+1. **体积、时长与冷却上限**：最大片段时长 **`<= 5000ms`**；最大解码后 PCM **`<= 512 KiB`（`524288` 字节）**（48 kHz 单声道 5000 ms 为 480,000 字节；48 kHz 双声道受 512 KiB 上限约束约 2730 ms）；单插件冷却时间 **`>= 1500ms`**。`700000` 字符的 Base64 字符串位于 §3.1 单条请求 `<= 2 MiB` 上限之内。
+2. **混音位置（DSP / VAD 之后）**：片段**必须**在麦克风 DSP / DeepFilterNet3 / RNNoise / VAD **之后**混入上行 Opus 编码流，确保注入音频不会被降噪/门限误裁剪，也**不会**误触发麦克风说话状态指示器（含 `voice.speakingChanged`）。
+3. **默认关闭与独立增益**：该能力**默认关闭**，直到用户在 Desktop 设置中显式开启「插件音频注入」；同时提供独立的**插件音频增益滑块**控制最终混音音量。
+4. **零 WebView 音频设备权限**：严格保持 WebView 对麦克风及任何音频设备的零访问权限（§2.5）；插件页面不得获取原始音频流或录音权限。
+5. **向后兼容**：旧版宿主返回 `PLUGIN_BRIDGE_UNKNOWN_METHOD`，插件**应当**据此优雅降级。
 
 **Game LAN 可选只读字段**（向后兼容增量，复用 `voice.state` 权限，不新增权限）：`VoiceMember` 可选携带 `gameLanActive`（`boolean`）、`virtualIpv4`（不含 CIDR 后缀的 IPv4 点分十进制字符串或 `null`）、`gameLanChannelId`（频道 ID 字符串或 `null`）。
 
@@ -304,6 +323,11 @@ interface VoiceState {
   activeTransport: "sfu" | "p2p_direct" | "p2p_relayed" | null;
   self: VoiceMember | null; members: VoiceMember[];
 }
+interface VoicePlayClipResult {
+  accepted: boolean;
+  durationMs: number;
+  cooldownMs?: number;
+}
 interface ChannelSummary { id: string; name: string; kind: "category" | "voice" | "text"; parentId: string | null; userLimit?: number; hasPassword: boolean }
 interface MessageSummary {
   id: string; channelId: string; authorId: string; authorDisplayName: string; content: string; pinned: boolean;
@@ -320,6 +344,7 @@ interface FetchResult { url: string; status: number; headers: Record<string, str
 | 范围 | 上限 |
 | :--- | :--- |
 | 在途请求 | `32` |
+| `voice.playClip` | 每插件冷却 `>= 1500ms`（冷却期内返回 `accepted: false` 与 `cooldownMs`；超额洪泛返回 `PLUGIN_BRIDGE_RATE_LIMITED`） |
 | `message.send` | `5` 次 / `10s`（另受服务端 `RATE_LIMITED` 约束） |
 | `ui.toast` | `3` 次 / `10s` |
 | `ui.updateSlot` | `10` 次 / `s` |
@@ -347,7 +372,10 @@ interface RushHushPluginBridge {
   on(event: string, handler: (data: any) => void): () => void;
   off(event: string, handler: (data: any) => void): void;
   /** 语法糖：与 §4 方法一一对应，例如 */
-  voice: { getState(): Promise<VoiceState> };
+  voice: {
+    getState(): Promise<VoiceState>;
+    playClip(p: { pcm16Base64: string; sampleRate: 48000; channels: 1 | 2; gain?: number; clipId?: string }): Promise<VoicePlayClipResult>;
+  };
   channel: { getCurrent(): Promise<{ channel: ChannelSummary | null }>; list(): Promise<{ channels: ChannelSummary[] }> };
   message: { list(p?: { before?: string; limit?: number }): Promise<{ messages: MessageSummary[] }>; send(p: { content: string }): Promise<{ message: MessageSummary }> };
   storage: { get(key: string): Promise<unknown>; set(key: string, value: unknown): Promise<void>; delete(key: string): Promise<void>; keys(prefix?: string): Promise<string[]> };
@@ -649,4 +677,4 @@ python scripts/validate_plugin_specs.py   # CI 同款；安装 PyYAML 后额外�
 
 - `rhb` / `bridgeVersion` 为 Bridge 破坏性变更的唯一开关；新增方法、事件、可选参数字段或主题变量属于**增量**，不提升版本，但必须同步更新本文、Schema 与样例（CI 会检查目录一致性）。宿主对未知方法返回 `PLUGIN_BRIDGE_UNKNOWN_METHOD`，SDK 据此做能力探测。
 - 新增权限必须先进入 docs#1 权限白名单（随新的清单 `apiVersion` 发布），再在本文映射方法。
-- **保留项**：部分授权与运行期逐项授权 UI、Web（`iframe`）与移动端 WebView 的传输绑定、`theme.changed` 的浅色主题、媒体类接口（**永不**向 WebView 暴露实时音频）。
+- **保留项**：部分授权与运行期逐项授权 UI、Web（`iframe`）与移动端 WebView 的传输绑定、`theme.changed` 的浅色主题、媒体类接口（**永不**向 WebView 暴露麦克风或实时音频采集；可选短音频注入仅限默认关闭的宿主原生 `voice.playClip`）。
