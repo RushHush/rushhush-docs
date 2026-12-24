@@ -99,10 +99,11 @@ easytier-core \
 - **客户端强制私有模式**：所有客户端启动参数默认附带 `--private-mode true`。
 - **切房同步**：用户切换语音频道时，客户端销毁旧房间实例并使用新房间的 `MeshTicket` 重连。
 
-## 7. 游戏局域网联机扩展（仅 Server Admin / Desktop / Mobile）
+## 7. 游戏局域网联机与单实例 P2P 语音架构（仅 Server Admin / Desktop / Mobile）
 
 Web 浏览器沙箱不支持 TUN 驱动与原生 UDP 打洞，因此**游戏联机配置仅在服务端管理端、Desktop 与 Mobile 端开放**。
 
-- **默认跟随语音频道**：联机网络同样按房间隔离（默认复用当前语音频道网络，或使用独立前缀 `rhg-<randomServerId>-<channelId>`），进房即组网，离房即断开。
-- **并发语音 + 独立联机房（可选）**：EasyTier 原生支持单进程多配置（`-c voice.toml -c game.toml`），可在不修改源码的情况下同时加入语音频道与独立游戏联机网络。
-- **常用联机参数**：`cidr`（默认 `10.144.20.0/24`）、`mtu`（`1380`）、`dhcp`、`kcpProxy`、`latencyFirst`、`subnetProxies`（白名单私服网段）、`portForwards`（免 TUN 辅助转发）。
+- **单 `easytier-core` 实例（Game LAN 优先）**：客户端全局仅运行**唯一一个** `easytier-core` 进程（服务于 Game LAN 虚拟局域网，Windows 下需随包携带官方签名 `wintun.dll` 并以管理员身份运行）。加入语音频道时默认走 **Server SFU**，不再单独启动第二个语音 `easytier-core` 进程。
+- **语音 P2P 附加于 Game LAN 之上**：客户端通过 WebSocket `game_lan.status` 上报当前 Game LAN 会话状态（`active`, `channelId`, `networkName`, `virtualIpv4`, `audioPort=19100`）。**仅当语音频道内所有成员均已加入同频道 Game LAN**（且未开启 `privacyRelayOnly`、未超 `p2pMaxPeers`、非 `server` 模式）时，服务端统一下发 `transport.switch` 切至 `p2p_direct`，客户端直接经 Game LAN 虚拟 IP (`UDP 19100`) 互传 Opus 语音包；任一成员未入网、关闭 Game LAN 或启用隐私模式时无缝回落 Server SFU。
+- **手动控制 Game LAN 生命周期**：Game LAN 由用户手动启停，切换或离开语音频道不会自动断开已运行的 Game LAN；仅当 `game_lan_channel_id == joined_voice_id` 时才允许附加 P2P 语音。
+- **常用联机参数**：`cidr`（默认 `10.144.20.0/24`）、`mtu`（`1380`）、`dhcp`、`kcpProxy`、`latencyFirst`、`subnetProxies`（白名单私服网段）、`portForwards`（免 TUN 辅助转发）。默认监听使用随机端口（`-l tcp://0.0.0.0:0 -l udp://0.0.0.0:0 --rpc-portal 127.0.0.1:0`），避免端口冲突。

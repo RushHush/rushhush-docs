@@ -254,7 +254,7 @@ flowchart TB
 
 ### 5.2 插件库、分发打包格式与签名信任链（已拍板）
 
-- **服务端指定插件库与默认官方源**：客户端优先从当前连接服务端 `ServerInfo.pluginRegistryUrl`（由服务端 `plugins.registry_url` 或 `/admin/settings` 配置）拉取 `index.json` 与插件包；服务端未指定时默认使用官方插件库 **`https://rushhush.github.io/rushhush-plugins/index.json`**。缓存按插件库源隔离，自定义非官方 `pluginTrustedKeys` 首次使用须经用户明确确认。
+- **服务端指定插件库与默认官方源**：客户端优先从当前连接服务端 `ServerInfo.pluginRegistryUrl`（由服务端 `plugins.registry_url` 或 `/admin/settings` 配置）拉取 `index.json` 与插件包；服务端未指定时默认使用官方插件库 **`https://rushhush.github.io/plugins/index.json`**。缓存按插件库源隔离，自定义非官方 `pluginTrustedKeys` 首次使用须经用户明确确认。
 - **统一打包格式**：`.rhplugin`（本质为标准 zip 归档，根目录含 `manifest.json`、`hashes.json`、`signature.json` 与资源文件）。
 - **完整性与签名校验**：校验包内文件级 **SHA-256 摘要** + **`Ed25519` 清单签名**。
 - **开发者模式豁免**：默认拦截未签名或验签失败的插件；允许用户显式开启 **「开发者模式」** 加载未签名本地插件（界面需展示醒目风险提示）。

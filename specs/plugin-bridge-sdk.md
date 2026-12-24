@@ -579,7 +579,7 @@ sequenceDiagram
 
 ```json
 { "serverOrigin": "https://voice.example.com", "pluginId": "community.soundboard", "version": "0.1.0",
-  "keyId": "sha256:…", "signatureStatus": "verified", "packageSource": "registry:https://rushhush.github.io/rushhush-plugins/index.json",
+  "keyId": "sha256:…", "signatureStatus": "verified", "packageSource": "registry:https://rushhush.github.io/plugins/index.json",
   "grantedPermissions": ["voice.state", "channel.read", "storage.kv", "ui.slots"], "approvedAt": "2026-12-23T12:00:00Z" }
 ```
 

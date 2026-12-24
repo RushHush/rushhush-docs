@@ -161,7 +161,7 @@ my-plugin-0.1.0.rhplugin
 
 ### 4.2 密钥管理
 
-- **信任根**：官方插件库的 Ed25519 公钥**内置于**客户端与服务端发行包（`keyId` 在 `rushhush-plugins` 仓库 `keys/` 与发行说明中公布）；自定义源公钥来自服务端 `plugins.trusted_public_keys` / `pluginTrustedKeys` 下发，**客户端首次使用前必须弹窗经用户确认**，之后持久化到本地受信列表。
+- **信任根**：官方插件库的 Ed25519 公钥**内置于**客户端与服务端发行包（`keyId` 在官网仓库 `rushhush.github.io` 的 `public/plugins/keys/official.json` 与发行说明中公布）；自定义源公钥来自服务端 `plugins.trusted_public_keys` / `pluginTrustedKeys` 下发，**客户端首次使用前必须弹窗经用户确认**，之后持久化到本地受信列表。
 - `index.json.signingKeys` **仅供展示与轮换提示**：其中 `status: "active"` 的公钥**禁止**被自动加入受信列表；`status: "revoked"` 的 `keyId` **必须**被采纳（吊销只能降低信任）。
 - 吊销优先级最高：`keyId` 命中吊销集合（内置官方吊销列表 ∪ 当前插件库 `signingKeys[revoked]` ∪ 用户手动移除）→ `PLUGIN_SIGNATURE_KEY_REVOKED`，**开发者模式也不放行**。
 - 密钥轮换：新旧公钥可同时受信；旧密钥停用后在 `signingKeys` 标记 `revoked`。私钥**必须**离线或存放于 CI Secret（仅发布流水线可读），**禁止**入库。
@@ -303,38 +303,54 @@ V1 清单（`apiVersion: 1`，见 [`plugin-architecture.md`](./plugin-architectu
 
 ---
 
-## 7. 默认官方插件库 `rushhush-plugins`
+## 7. 默认官方插件库（官网托管）与 `rushhush-plugins` 源码仓
 
 ### 7.1 发布位置与目录结构
 
-默认入口：**`https://rushhush.github.io/rushhush-plugins/index.json`**（GitHub Pages，内置于客户端/服务端）。
+- **默认官方插件库入口**：**`https://rushhush.github.io/plugins/index.json`**（官网页面 `https://rushhush.github.io/plugins`，由官网仓库 `RushHush/rushhush.github.io` 部署于根域名无子目录）。
+- **官方插件源码存档与 Release 构建**：`RushHush/rushhush-plugins`（仅维护官方插件源码、图标、打包脚本与跨平台 CI / Release 构建，不托管 GitHub Pages 或 `index.json`）。
+
+官网仓库 `RushHush/rushhush.github.io` 中的插件库目录：
+
+```text
+rushhush.github.io/
+├── .github/workflows/
+│   ├── ci.yml                      # PR/push：插件库校验 + typecheck + build
+│   └── pages.yml                   # main：校验并部署至 https://rushhush.github.io/
+├── public/plugins/
+│   ├── index.json                  # 构建生成，禁止手工编辑（/plugins/index.json）
+│   ├── packages/<id>/<version>/    # 可选：托管于官网的已签名 .rhplugin 包（也可指向 rushhush-plugins Release）
+│   ├── keys/
+│   │   ├── official.json           # 官方公钥列表（keyId / publicKey / status），与客户端内置值对应
+│   │   └── revoked.json            # 吊销列表（可空）
+│   └── schemas/                    # 自 rushhush-docs 同步的 Schema 快照（含来源 commit）
+└── scripts/registry/
+    ├── _spec_lib.py                # 纯标准库校验辅助
+    ├── build_index.py              # 扫描 packages/ 与 keys/ → 生成 public/plugins/index.json
+    └── verify_registry.py          # 复用 §4.5 参考验证流程
+```
 
 源码仓库 `RushHush/rushhush-plugins`：
 
 ```text
 rushhush-plugins/
+├── Cargo.toml                      # 官方 Rust Sidecar 插件 Workspace（依赖 rushhush-core）
 ├── .github/workflows/
-│   ├── validate.yml            # PR：发布前校验（§7.2）
-│   └── publish.yml             # main：构建站点并部署 Pages
-├── plugins/<id>/<version>/
-│   ├── <id>-<version>.rhplugin # 已签名的发布包（Git LFS 或 Release 资产二选一，二者均需保持 sha256 一致）
-│   └── CHANGELOG.md            # 可选
-├── keys/
-│   ├── official.json           # 官方公钥列表（keyId / publicKey / status），与客户端内置值对应
-│   └── revoked.json            # 吊销列表（可空）
-├── schemas/                    # 自 rushhush-docs 同步的 Schema 快照（含来源 commit）
+│   ├── ci.yml                      # Rust 插件编译与 IPC 集成测试
+│   └── release.yml                 # v* 标签跨平台构建并发布 GitHub Release
+├── assets/icons/                   # Windows 插件图标资源
+├── sources/<id>/                   # 官方收录插件源码
 └── scripts/
-    ├── build_index.py          # 扫描 plugins/ → 生成 index.json
-    └── verify_registry.py      # 复用 §4.5 参考验证流程
+    └── pack_plugin.py              # 独立、可复现的 .rhplugin 打包与可选 Ed25519 签名
 ```
 
-Pages 发布产物（站点根即 `https://rushhush.github.io/rushhush-plugins/`）：
+Pages 发布产物（站点根即 `https://rushhush.github.io/`）：
 
 ```text
-index.json                                              # 构建生成，禁止手工编辑
-plugins/<id>/<version>/<id>-<version>.rhplugin          # 与 index.downloadUrl 对应
-schemas/*.json                                          # 公开 Schema 副本
-keys/official.json
+plugins/index.json                                              # 构建生成，禁止手工编辑
+plugins/packages/<id>/<version>/<id>-<version>.rhplugin         # 可选，与 index.downloadUrl 对应
+plugins/schemas/*.schema.json                                   # 公开 Schema 副本
+plugins/keys/official.json
 ```
 
 ### 7.2 发布校验流程（`validate.yml` 必须全部通过方可合并）

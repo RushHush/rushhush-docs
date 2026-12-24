@@ -1,9 +1,9 @@
 {
-  "homepage": "https://rushhush.github.io/rushhush-plugins/",
+  "homepage": "https://rushhush.github.io/plugins",
   "plugins": [
     {
       "apiVersion": 2,
-      "downloadUrl": "https://rushhush.github.io/rushhush-plugins/plugins/community.room-bot/0.1.0/community.room-bot-0.1.0.rhplugin",
+      "downloadUrl": "https://rushhush.github.io/plugins/packages/community.room-bot/0.1.0/community.room-bot-0.1.0.rhplugin",
       "id": "community.room-bot",
       "keyId": "sha256:b8fb78af3ff9f41a5e9cf6c4ade3f2ea4bb5ec7e1d8df3cd59571c6781a13227",
       "kind": "wasm",
@@ -51,7 +51,7 @@
     },
     {
       "apiVersion": 2,
-      "downloadUrl": "https://rushhush.github.io/rushhush-plugins/plugins/rushhush.easytier/0.2.0/rushhush.easytier-0.2.0.rhplugin",
+      "downloadUrl": "https://rushhush.github.io/plugins/packages/rushhush.easytier/0.2.0/rushhush.easytier-0.2.0.rhplugin",
       "id": "rushhush.easytier",
       "keyId": "sha256:b8fb78af3ff9f41a5e9cf6c4ade3f2ea4bb5ec7e1d8df3cd59571c6781a13227",
       "kind": "sidecar",

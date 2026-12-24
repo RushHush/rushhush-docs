@@ -183,14 +183,14 @@ flowchart TB
 
 ### 5.1 服务端指定插件库与默认官方源
 
-- **默认官方插件库**：`https://rushhush.github.io/rushhush-plugins/index.json`（客户端与服务端内置默认值，零配置开箱可用）。
+- **默认官方插件库**：`https://rushhush.github.io/plugins/index.json`（客户端与服务端内置默认值，零配置开箱可用）。
 - **服务端配置与下发**：
   - 静态配置（`config.yaml`）：新增 `plugins.registry_url`、`plugins.trusted_public_keys`（可选 Ed25519 公钥列表）、`plugins.allow_official_fallback`（自定义源不可用时是否允许回退官方源，默认 `false`）。
   - 运行期管理（`/admin/settings`）：管理员可通过 `pluginRegistryUrl` / `pluginTrustedKeys` 动态修改。
   - 客户端发现（`GET /api/v1/server/info`）：响应中下发可选字段 `pluginRegistryUrl` 与 `pluginTrustedKeys`。
 - **客户端解析优先级**：
   1. 当前连接服务端 `ServerInfo.pluginRegistryUrl`（若非空）；
-  2. 内置官方插件库默认地址（`https://rushhush.github.io/rushhush-plugins/index.json`）。
+  2. 内置官方插件库默认地址（`https://rushhush.github.io/plugins/index.json`）。
 - **客户端安全与交互约束**：
   - 「设置 → 插件管理」明确展示当前生效的插件库来源徽标：**`官方插件库`** 或 **`服务器自定义插件库 (<host>)`**；
   - 索引缓存按插件库 URL / 实例隔离，切换服务器后自动刷新列表而不串缓存；
@@ -211,7 +211,7 @@ flowchart TB
         "kind": "web-extension",
         "platforms": ["desktop"],
         "summary": "自定义快捷音效板面板",
-        "downloadUrl": "https://rushhush.github.io/rushhush-plugins/plugins/community.soundboard/0.1.0/community.soundboard-0.1.0.rhplugin",
+        "downloadUrl": "https://rushhush.github.io/plugins/packages/community.soundboard/0.1.0/community.soundboard-0.1.0.rhplugin",
         "sha256": "<64-hex-sha256 of the whole .rhplugin>",
         "size": 48213,
         "keyId": "sha256:<64-hex fingerprint of the signing public key>",

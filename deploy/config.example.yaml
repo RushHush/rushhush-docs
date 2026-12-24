@@ -87,7 +87,7 @@ logging:
 # 插件库配置（V2 草案）：服务端可指定自定义插件库地址，客户端优先从此地址拉取插件；
 # 留空时客户端与服务端默认使用官方插件库。
 plugins:
-  registry_url: "https://rushhush.github.io/rushhush-plugins/index.json"
+  registry_url: "https://rushhush.github.io/plugins/index.json"
   # 可选：自定义插件库对应的 Ed25519 公钥列表（客户端首次信任前仍会弹窗确认）
   trusted_public_keys: []
   # 自定义插件库不可达时，是否允许回退至官方插件库
