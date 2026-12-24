@@ -1,0 +1,11 @@
+{
+  "rhb": 1,
+  "type": "response",
+  "id": "req-clip-1",
+  "ok": true,
+  "result": {
+    "accepted": true,
+    "durationMs": 250,
+    "cooldownMs": 1500
+  }
+}

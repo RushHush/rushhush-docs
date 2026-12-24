@@ -1,0 +1,46 @@
+{
+  "rhb": 1,
+  "type": "event",
+  "event": "voice.stateChanged",
+  "seq": 14,
+  "data": {
+    "inVoice": true,
+    "channelId": "ch_01J0000000000000000000000C",
+    "activeTransport": "p2p_direct",
+    "self": {
+      "userId": "u_01J0000000000000000000000A",
+      "displayName": "Alice",
+      "muted": false,
+      "deafened": false,
+      "serverMuted": false,
+      "speaking": true,
+      "gameLanActive": true,
+      "virtualIpv4": "10.144.12.5",
+      "gameLanChannelId": "ch_01J0000000000000000000000G"
+    },
+    "members": [
+      {
+        "userId": "u_01J0000000000000000000000A",
+        "displayName": "Alice",
+        "muted": false,
+        "deafened": false,
+        "serverMuted": false,
+        "speaking": true,
+        "gameLanActive": true,
+        "virtualIpv4": "10.144.12.5",
+        "gameLanChannelId": "ch_01J0000000000000000000000G"
+      },
+      {
+        "userId": "u_01J0000000000000000000000B",
+        "displayName": "Bob",
+        "muted": true,
+        "deafened": false,
+        "serverMuted": false,
+        "speaking": false,
+        "gameLanActive": false,
+        "virtualIpv4": null,
+        "gameLanChannelId": null
+      }
+    ]
+  }
+}

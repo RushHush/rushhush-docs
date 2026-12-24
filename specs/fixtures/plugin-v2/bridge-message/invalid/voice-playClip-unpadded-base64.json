@@ -1,0 +1,11 @@
+{
+  "rhb": 1,
+  "type": "request",
+  "id": "req-clip-1",
+  "method": "voice.playClip",
+  "params": {
+    "pcm16Base64": "AAA",
+    "sampleRate": 48000,
+    "channels": 1
+  }
+}

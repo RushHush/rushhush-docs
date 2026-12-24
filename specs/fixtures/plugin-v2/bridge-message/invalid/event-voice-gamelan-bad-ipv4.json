@@ -1,0 +1,23 @@
+{
+  "rhb": 1,
+  "type": "event",
+  "event": "voice.stateChanged",
+  "seq": 15,
+  "data": {
+    "inVoice": true,
+    "channelId": "ch_1",
+    "activeTransport": "sfu",
+    "self": {
+      "userId": "u_1",
+      "displayName": "Alice",
+      "muted": false,
+      "deafened": false,
+      "serverMuted": false,
+      "speaking": false,
+      "gameLanActive": true,
+      "virtualIpv4": "10.144.12.999",
+      "gameLanChannelId": "ch_1"
+    },
+    "members": []
+  }
+}

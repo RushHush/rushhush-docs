@@ -1142,6 +1142,13 @@ def check_bridge_contract(schemas: dict) -> None:
     ctx_errs = validate(sample_ctx, bridge["$defs"]["hostContextResult"], bridge)
     if ctx_errs:
         fail(f"bridge: sample HostContext failed hostContextResult schema: {ctx_errs[:3]}")
+    for sample_clip_res in (
+        {"accepted": True, "durationMs": 250},
+        {"accepted": False, "durationMs": 0, "cooldownMs": 1200},
+    ):
+        clip_errs = validate(sample_clip_res, bridge["$defs"]["voicePlayClipResult"], bridge)
+        if clip_errs:
+            fail(f"bridge: sample voicePlayClipResult failed schema: {clip_errs[:3]}")
     print(f"OK: bridge contract ({len(methods)} methods, {len(events)} events, {len(exposed)} exposed permissions)")
 
 
